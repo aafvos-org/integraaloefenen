@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { BRON_TABBLAD } from './bron'
-import { GOOGLE_ZOEKDOMEIN } from './google-herkomst'
+import { BING_ZOEKDOMEIN, ECOSIA_ZOEKDOMEIN, GOOGLE_ZOEKDOMEIN } from './google-herkomst'
 import { VAKANTIE_BALK_ID, scriptDatVakantieBalkToont } from './vakantiebalk'
 
 describe('scriptDatVakantieBalkToont', () => {
@@ -70,11 +70,14 @@ describe('scriptDatVakantieBalkToont', () => {
     expect(scriptDatVakantieBalkToont()).toContain(VAKANTIE_BALK_ID)
   })
 
-  it('gebruikt dezelfde Google-regel als GOOGLE_ZOEKDOMEIN in google-herkomst.ts (INT-727)', () => {
+  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-727, INT-896)', () => {
     const script = scriptDatVakantieBalkToont()
-    const match = script.match(/\/(\^google.+?)\/\.test\(h\)/)
-    expect(match).not.toBeNull()
-    expect(match?.[1]).toBe(GOOGLE_ZOEKDOMEIN.source)
+    const matches = [...script.matchAll(/\/(\^[^/]+)\/\.test\(h\)/g)].map((treffer) => treffer[1])
+    expect(matches).toEqual([
+      GOOGLE_ZOEKDOMEIN.source,
+      BING_ZOEKDOMEIN.source,
+      ECOSIA_ZOEKDOMEIN.source,
+    ])
   })
 
   describe('voorrang voor de YouTube- en Google-strip (INT-709)', () => {
@@ -100,6 +103,18 @@ describe('scriptDatVakantieBalkToont', () => {
       expect(
         draaiScript(MIDDEN_IN_PERIODE, { referrer: 'https://www.google.nl/search?q=integreren' })
           .hidden,
+      ).toBe(true)
+    })
+
+    it('blijft verborgen bij een Bing- of Ecosia-verwijzer zonder ?van= (INT-896)', () => {
+      expect(
+        draaiScript(MIDDEN_IN_PERIODE, { referrer: 'https://www.bing.com/search?q=integreren' })
+          .hidden,
+      ).toBe(true)
+      expect(
+        draaiScript(MIDDEN_IN_PERIODE, {
+          referrer: 'https://www.ecosia.org/search?q=integreren',
+        }).hidden,
       ).toBe(true)
     })
 
