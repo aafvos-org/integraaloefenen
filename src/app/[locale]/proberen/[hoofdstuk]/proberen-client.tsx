@@ -156,11 +156,11 @@ export function ProberenClient({
   const bewaarBalkZichtbaar = toonBewaarBalk && !bewaarBalkWeg
 
   return (
-    <main className={`mx-auto max-w-2xl px-4 py-6 ${bewaarBalkZichtbaar ? 'pb-28' : ''}`}>
-      <h1 className="font-serif text-2xl text-text">
+    <main className={`mx-auto max-w-2xl px-4 py-4 ${bewaarBalkZichtbaar ? 'pb-28' : ''}`}>
+      <h1 className="font-serif text-xl text-text">
         Som {index + 1} van {sommen.length}
       </h1>
-      <div className="mt-3 min-w-0 overflow-x-auto rounded-2xl border border-border bg-surface p-4 sm:p-6">
+      <div className="mt-2 min-w-0 overflow-x-auto rounded-2xl border border-border bg-surface p-3 sm:p-6">
         <div
           className={fase.soort === 'invoer' ? 'cursor-text' : undefined}
           data-geen-dode-klik
@@ -174,7 +174,7 @@ export function ProberenClient({
         <p className="sr-only">{som.leesbaar}</p>
 
         {fase.soort === 'invoer' && (
-          <div className="mt-3 font-serif text-2xl text-accent">
+          <div className="mt-2 font-serif text-2xl text-accent">
             <TeX tex={`${prefix} ${antwoord.trim() ? toLatexPreview(antwoord) : '\\ldots'}`} displayMode />
           </div>
         )}
@@ -187,7 +187,7 @@ export function ProberenClient({
         )}
 
         {fase.soort === 'invoer' && (
-          <form onSubmit={verstuur} className="mt-4 space-y-3">
+          <form onSubmit={verstuur} className="mt-3 space-y-2">
             <label htmlFor="proef-antwoord" className="block text-sm font-medium text-text">
               Jouw antwoord
             </label>
