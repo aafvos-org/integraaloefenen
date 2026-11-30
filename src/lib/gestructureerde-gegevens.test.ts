@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { leermiddel, startpaginaGegevens } from './gestructureerde-gegevens'
+import { leermiddel, overPaginaGegevens, startpaginaGegevens } from './gestructureerde-gegevens'
 
 describe('gestructureerde gegevens', () => {
   it('zet op de startpagina de site, de organisatie en de vragen', () => {
@@ -20,6 +20,35 @@ describe('gestructureerde gegevens', () => {
     expect(organisatie.name).toBe('integraaloefenen.nl')
     expect(organisatie.inLanguage).toBe('nl')
     expect(data['@graph'][2].mainEntity).toHaveLength(1)
+  })
+
+  it('zet op /over Aaf en Wiskunde met Aaf met onderlinge verwijzingen', () => {
+    const data = JSON.parse(
+      JSON.stringify(overPaginaGegevens('https://integraaloefenen.nl')),
+    ) as {
+      '@graph': Array<{
+        '@type': string
+        '@id': string
+        name: string
+        url: string
+        sameAs?: string[]
+        founder?: { '@id': string }
+        worksFor?: { '@id': string }
+      }>
+    }
+
+    const types = data['@graph'].map((blok) => blok['@type'])
+    expect(types).toEqual(['Organization', 'Person'])
+
+    const organisatie = data['@graph'][0]
+    expect(organisatie.name).toBe('Wiskunde met Aaf')
+    expect(organisatie.url).toBe('https://integraaloefenen.nl')
+    expect(organisatie.founder).toEqual({ '@id': 'https://integraaloefenen.nl#aaf' })
+
+    const aaf = data['@graph'][1]
+    expect(aaf.name).toBe('Aaf')
+    expect(aaf.url).toBe('https://integraaloefenen.nl/nl/over')
+    expect(aaf.worksFor).toEqual({ '@id': 'https://integraaloefenen.nl#wiskunde-met-aaf' })
   })
 
   it('beschrijft een theoriepagina als leermiddel', () => {
