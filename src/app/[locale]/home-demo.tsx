@@ -21,9 +21,11 @@ type State =
 function DemoCard({
   difficulty,
   aanmelden,
+  onSubmit,
 }: {
   difficulty: DemoNiveau
   aanmelden: string
+  onSubmit: () => void
 }) {
   const t = useTranslations('HomeDemo')
   const q = STARTPAGINA_VRAGEN[difficulty]
@@ -37,6 +39,7 @@ function DemoCard({
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!answer.trim() || state.phase !== 'input') return
+    onSubmit()
     if (startpaginaKlopt(difficulty, answer)) {
       setState({ phase: 'correct' })
     } else {
@@ -206,6 +209,12 @@ function DemoCard({
 export function HomeDemo({ aanmelden }: { aanmelden: string }) {
   const t = useTranslations('HomeDemo')
   const [active, setActive] = useState<DemoNiveau>('easy')
+  /**
+   * De niveaukeuze verschijnt pas na de eerste nagekeken poging (INT-865,
+   * zoals afgeleideoefenen AFG-588): zo ziet een nieuwe bezoeker meteen de
+   * eerste opgave, zonder keuze vooraf.
+   */
+  const [heeftGeprobeerd, setHeeftGeprobeerd] = useState(false)
 
   const tabs: { id: DemoNiveau; label: string }[] = [
     { id: 'easy', label: t('tabEasy') },
@@ -223,25 +232,35 @@ export function HomeDemo({ aanmelden }: { aanmelden: string }) {
         <span className="text-xs text-text-muted">{t('subEyebrow')}</span>
       </div>
 
-      <div className="mb-3 flex gap-1 rounded-xl border border-border bg-surface p-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            data-meet={`proefsom-niveau-${tab.id}`}
-            onClick={() => setActive(tab.id)}
-            className={`flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
-              active === tab.id
-                ? 'border-accent bg-accent text-white shadow-sm'
-                : 'border-border text-text-muted hover:text-text'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {heeftGeprobeerd && (
+        <div className="mb-3">
+          <p className="mb-1 text-center text-xs text-text-muted">{t('anderNiveau')}</p>
+          <div className="flex gap-1 rounded-xl border border-border bg-surface p-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                data-meet={`proefsom-niveau-${tab.id}`}
+                onClick={() => setActive(tab.id)}
+                className={`flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+                  active === tab.id
+                    ? 'border-accent bg-accent text-white shadow-sm'
+                    : 'border-border text-text-muted hover:text-text'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      <DemoCard key={active} difficulty={active} aanmelden={aanmelden} />
+      <DemoCard
+        key={active}
+        difficulty={active}
+        aanmelden={aanmelden}
+        onSubmit={() => setHeeftGeprobeerd(true)}
+      />
     </section>
   )
 }
