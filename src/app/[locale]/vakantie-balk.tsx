@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { VAKANTIE_BALK_ID, scriptDatVakantieBalkToont } from '@/lib/vakantiebalk'
 
+import { HomepageStripRegel } from './homepage-strip-regel'
+
 /**
  * Tijdelijke zin boven de proefsom (INT-456), zichtbaar van 26 oktober t/m
  * 9 november 2026: leerlingen zijn dan terug van de herfstvakantie en
@@ -25,13 +27,7 @@ export async function VakantieBalk() {
 
   return (
     <>
-      <p
-        id={VAKANTIE_BALK_ID}
-        hidden
-        className="mb-3 text-center text-sm font-medium text-accent"
-      >
-        {t('title')}
-      </p>
+      <HomepageStripRegel id={VAKANTIE_BALK_ID} hidden titel={t('title')} />
       <script dangerouslySetInnerHTML={{ __html: scriptDatVakantieBalkToont() }} />
     </>
   )
