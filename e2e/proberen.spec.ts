@@ -73,6 +73,21 @@ test('drie proefopgaven zonder account, daarna aanmelden @telefoon', async ({ pa
   expect(cookies.some((cookie) => /proberen|volg/i.test(cookie.name))).toBe(false)
 })
 
+test('op telefoon staat het antwoordveld in het eerste scherm, zonder scrollen (INT-895) @telefoon', async ({
+  page,
+}) => {
+  await page.goto('/nl/proberen/k3')
+  const viewport = page.viewportSize()
+  if (!viewport) throw new Error('Geen viewport ingesteld')
+
+  const nakijken = page.getByRole('button', { name: 'Nakijken' })
+  await expect(nakijken).toBeVisible()
+  const box = await nakijken.boundingBox()
+  if (!box) throw new Error('Nakijken-knop niet gevonden')
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('een fout antwoord toont het stappenplan @telefoon', async ({ page }) => {
   await page.goto('/nl/proberen/primitieve')
   await page.getByLabel('Jouw antwoord').fill('x')
