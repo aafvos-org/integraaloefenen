@@ -58,10 +58,21 @@ function zonderFunctienotatie(genormaliseerd: string): string {
   return genormaliseerd.replace(/^[a-z]\([a-z]\)=/, '')
 }
 
+/**
+ * Een gemengde breuk ("21 1/3") is 21 + 1/3. Spaties hieronder verdwijnen
+ * zodat `2*x` hetzelfde telt als `2x`, maar dat plakt `21 1/3` aan elkaar tot
+ * `211/3` — een ander (veel groter) getal. Daarom zetten we zo'n breuk hier,
+ * terwijl de spatie nog aangeeft waar het heeltal ophoudt, om in `(21+1/3)`.
+ * Een al aan elkaar geplakt antwoord zoals `211/3` heeft geen spatie meer om
+ * op te sturen en blijft dus terecht een gewone (foute) breuk.
+ */
+function gemengdeBreukNaarSom(tekst: string): string {
+  return tekst.replace(/(^|[^a-z0-9.])(\d+)\s+(\d+\/\d+)/g, '$1($2+$3)')
+}
+
 export function normalizeAnswer(raw: string): string {
   const metMaaltekens = zonderFunctienotatie(
-    raw
-      .toLowerCase()
+    gemengdeBreukNaarSom(raw.toLowerCase())
       .replace(/\s+/g, ''),
   )
     // het π-toetsje van een wiskundetoetsenbord

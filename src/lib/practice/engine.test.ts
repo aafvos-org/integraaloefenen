@@ -232,6 +232,27 @@ describe('answersMatch', () => {
     expect(answersMatch('x + 2ln|x+1| + c', 'x + 2ln(abs(x+1)) + c')).toBe(true)
     expect(answersMatch('ln|x+3|', 'ln(abs(x+2))')).toBe(false)
   })
+
+  it('plakt een gemengde breuk niet aan elkaar tot een andere breuk (INT-924)', () => {
+    // '21 1/3' is 21 + 1/3 = 64/3. Zonder spatie wordt dat het heel andere
+    // '211/3' — dat mag niet alsnog goed gerekend worden via het alternatief.
+    expect(answersMatch('211/3', '64/3', ['21 1/3'])).toBe(false)
+    expect(answersMatch('21 1/3', '64/3', ['21 1/3'])).toBe(true)
+    // zelfde patroon met een factor erachter
+    expect(answersMatch('11/2 pi', '3/2 pi', ['1 1/2 pi'])).toBe(false)
+    expect(answersMatch('1 1/2 pi', '3/2 pi', ['1 1/2 pi'])).toBe(true)
+    // de rest van de gemelde vragen (INT-923)
+    expect(answersMatch('31/3', '10/3', ['3 1/3'])).toBe(false)
+    expect(answersMatch('111/5', '56/5', ['11 1/5'])).toBe(false)
+    expect(answersMatch('462/5', '232/5', ['46 2/5'])).toBe(false)
+    expect(answersMatch('1151/5', '576/5', ['115 1/5'])).toBe(false)
+    expect(answersMatch('322/3', '98/3', ['32 2/3'])).toBe(false)
+    expect(answersMatch('33/4', '15/4', ['3 3/4'])).toBe(false)
+    expect(answersMatch('21/3', '7/3', ['2 1/3'])).toBe(false)
+    expect(answersMatch('11/3 ln|3x+2|+c', '4ln|3x+2|/3 + c', ['1 1/3 ln|3x+2| + c'])).toBe(
+      false,
+    )
+  })
 })
 
 describe('normalizeAnswer', () => {
@@ -259,6 +280,13 @@ describe('normalizeAnswer', () => {
     expect(normalizeAnswer('2 · ln(x)')).toBe('2ln(x)')
     expect(normalizeAnswer('(x+1)*3')).toBe('(x+1)3')
     expect(normalizeAnswer('2*(x+1)')).toBe('2(x+1)')
+  })
+
+  it('zet een gemengde breuk om in een som, zodat de spatie niet verdwijnt (INT-924)', () => {
+    expect(normalizeAnswer('21 1/3')).toBe('(21+1/3)')
+    expect(normalizeAnswer('1 1/2 pi')).toBe('(1+1/2)pi')
+    // zonder spatie is het al één breuk en blijft het zo
+    expect(normalizeAnswer('211/3')).toBe('211/3')
   })
 
   it('laat het maalteken staan waar weglaten iets anders betekent', () => {
