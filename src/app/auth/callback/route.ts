@@ -2,7 +2,12 @@ import { NextResponse, type NextRequest } from 'next/server'
 import type { User } from '@supabase/supabase-js'
 
 import { leesBron } from '@/lib/bron'
-import { moetGebruikersnaamVragen, veiligeVolgende } from '@/lib/google-login'
+import {
+  isNieuweGoogleRegistratie,
+  moetGebruikersnaamVragen,
+  NIEUWE_REGISTRATIE_PARAM,
+  veiligeVolgende,
+} from '@/lib/google-login'
 import { zetGekozenBron } from '@/lib/supabase/bron'
 import { zetGekozenGebruikersnaam } from '@/lib/supabase/gebruikersnaam'
 import { createClient } from '@/lib/supabase/server'
@@ -58,12 +63,19 @@ export async function GET(request: NextRequest) {
       // zetten (INT-89, INT-240): bij mailbevestiging kon dat nog niet.
       await zetGekozenGebruikersnaam(supabase, user)
       await zetGekozenBron(supabase, user)
+      // De klikmeting weet niets van accounts; dit sein in de adresregel is
+      // de enige manier om haar te vertellen dat dit bezoek een gloednieuw
+      // Google-account opleverde (INT-909). Alleen de browser leest hem.
+      const nieuweRegistratie = isNieuweGoogleRegistratie(user)
       if (await eersteKeerZonderNaam(supabase, user)) {
         const url = new URL('/nl/gebruikersnaam', origin)
         url.searchParams.set('next', veiligeVolgende(next))
+        if (nieuweRegistratie) url.searchParams.set(NIEUWE_REGISTRATIE_PARAM, '1')
         return NextResponse.redirect(url)
       }
-      return NextResponse.redirect(`${origin}${next}`)
+      const bestemming = new URL(`${origin}${next}`)
+      if (nieuweRegistratie) bestemming.searchParams.set(NIEUWE_REGISTRATIE_PARAM, '1')
+      return NextResponse.redirect(bestemming)
     }
   }
 
