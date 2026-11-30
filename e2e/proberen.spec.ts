@@ -30,7 +30,9 @@ test('de startpagina begint meteen met een proefsom, zonder account @telefoon', 
 
 test('drie proefopgaven zonder account, daarna aanmelden @telefoon', async ({ page }) => {
   await page.goto('/nl/theorie/primitieve')
-  await page.getByRole('link', { name: 'Probeer 3 sommen' }).click()
+  // INT-867: op telefoon staat de knop twee keer (herhaald bovenaan en bij de
+  // titel), dus de eerste.
+  await page.getByRole('link', { name: 'Probeer 3 sommen' }).first().click()
 
   await expect(page).toHaveURL(/\/proberen\/primitieve/)
   await expect(page.getByRole('heading', { name: 'Som 1 van 3' })).toBeVisible()
