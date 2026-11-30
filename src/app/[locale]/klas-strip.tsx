@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 
 import { bronUitTabblad } from '@/lib/bron'
 
+import { HomepageStripRegel } from './homepage-strip-regel'
+
 /**
  * Geen abonnement nodig: de tabblad-opslag verandert niet terwijl de pagina
  * open staat. `bronUitTabblad` dekt `?van=klas` ook nadat de leerling is
@@ -32,5 +34,5 @@ export function KlasStrip() {
 
   if (!zichtbaar) return null
 
-  return <p className="mb-3 text-center text-sm font-medium text-accent">{t('title')}</p>
+  return <HomepageStripRegel titel={t('title')} />
 }

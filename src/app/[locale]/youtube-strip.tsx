@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 
 import { leesBron } from '@/lib/bron'
 
+import { HomepageStripRegel } from './homepage-strip-regel'
+
 function komtVanYoutube(): boolean {
   return leesBron(new URLSearchParams(location.search).get('van')) === 'youtube'
 }
@@ -31,5 +33,5 @@ export function YoutubeStrip() {
 
   if (!zichtbaar) return null
 
-  return <p className="mb-3 text-center text-sm font-medium text-accent">{t('title')}</p>
+  return <HomepageStripRegel titel={t('title')} />
 }

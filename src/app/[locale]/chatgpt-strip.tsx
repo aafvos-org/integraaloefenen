@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl'
 import { isChatgptHerkomst } from '@/lib/chatgpt-herkomst'
 import { verwijzerDomein } from '@/lib/meten/gebeurtenis'
 
+import { HomepageStripRegel } from './homepage-strip-regel'
+
 function leesChatgptHerkomst(): boolean {
   const utmSource = new URLSearchParams(location.search).get('utm_source')
   const domein = verwijzerDomein(document.referrer, location.hostname)
@@ -34,5 +36,5 @@ export function ChatgptStrip() {
 
   if (!zichtbaar) return null
 
-  return <p className="mb-3 text-center text-sm font-medium text-accent">{t('title')}</p>
+  return <HomepageStripRegel titel={t('title')} />
 }
