@@ -4,13 +4,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
+  BRON_TABBLAD,
   BRONNEN,
   aanmeldGegevens,
   leesBron,
   padNaarAanmelden,
   scriptDatBronOnthoudt,
 } from './bron'
-import { GOOGLE_ZOEKDOMEIN } from './google-herkomst'
+import { BING_ZOEKDOMEIN, ECOSIA_ZOEKDOMEIN, GOOGLE_ZOEKDOMEIN } from './google-herkomst'
 
 describe('leesBron', () => {
   it('herkent de vaste woorden', () => {
@@ -93,10 +94,32 @@ describe('scriptDatBronOnthoudt', () => {
     expect(script).not.toContain('document.referrer.search')
   })
 
-  it('gebruikt dezelfde Google-regel als GOOGLE_ZOEKDOMEIN in google-herkomst.ts', () => {
+  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-896)', () => {
     const script = scriptDatBronOnthoudt()
-    const match = script.match(/if\(\/(\^google.+?)\/\.test\(h\)\)/)
-    expect(match).not.toBeNull()
-    expect(match?.[1]).toBe(GOOGLE_ZOEKDOMEIN.source)
+    const matches = [...script.matchAll(/\/(\^[^/]+)\/\.test\(h\)/g)].map((treffer) => treffer[1])
+    expect(matches).toEqual([
+      GOOGLE_ZOEKDOMEIN.source,
+      BING_ZOEKDOMEIN.source,
+      ECOSIA_ZOEKDOMEIN.source,
+    ])
+  })
+
+  it('onthoudt bron google bij een Bing- of Ecosia-verwijzer (INT-896)', () => {
+    const script = scriptDatBronOnthoudt()
+    const draaiMetVerwijzer = (referrer: string) => {
+      const opslag: Record<string, string> = {}
+      const sessionStorage = { setItem: (k: string, v: string) => (opslag[k] = v) }
+      const location = { search: '' }
+      const document = { referrer }
+      new Function('location', 'document', 'sessionStorage', script)(
+        location,
+        document,
+        sessionStorage,
+      )
+      return opslag[BRON_TABBLAD]
+    }
+    expect(draaiMetVerwijzer('https://www.bing.com/search?q=integreren')).toBe('google')
+    expect(draaiMetVerwijzer('https://www.ecosia.org/search?q=integreren')).toBe('google')
+    expect(draaiMetVerwijzer('https://example.com')).toBeUndefined()
   })
 })
