@@ -131,6 +131,9 @@ export function ProberenClient({
             oefenen
           </h1>
           <p className="mt-3 text-sm text-text">
+            Het account is gratis, en dat blijft zo. Geen abonnement en geen betaalgegevens.
+          </p>
+          <p className="mt-2 text-sm text-text">
             Je klasgenoot kan dezelfde drie sommen maken zonder account.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -276,7 +279,7 @@ export function ProberenClient({
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-text">
               <span className="font-medium">Goed gedaan!</span> Wil je dit bewaren? Gratis
-              account, geen creditcard.
+              account, en dat blijft zo.
             </p>
             <div className="flex items-center gap-2">
               <Link
