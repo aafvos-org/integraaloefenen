@@ -32,6 +32,7 @@ import {
 import { legeWoedestaat, volgendeWoedestaat, type Woedestaat } from './woede-klik'
 import { metenIsUitgezet } from './voorkeur'
 import { heeftInlogsessie } from '@/lib/supabase/sessie-cookie'
+import { NIEUWE_REGISTRATIE_PARAM } from '@/lib/google-login'
 
 const ROUTE = '/api/meet'
 
@@ -430,6 +431,21 @@ function kijkNaarInloggen(): void {
   if (eerder === 'nee' && nu) noteer('ingelogd')
 }
 
+/**
+ * Is er net een nieuw Google-account aangemaakt? `/auth/callback` zet dat één
+ * keer in de adresregel (INT-909); hier lezen we het en halen het meteen weer
+ * weg, zodat een herlaadactie niet nogmaals telt.
+ */
+function kijkNaarGoogleRegistratie(): void {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get(NIEUWE_REGISTRATIE_PARAM) !== '1') return
+  params.delete(NIEUWE_REGISTRATIE_PARAM)
+  const rest = params.toString()
+  const adres = window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash
+  window.history.replaceState(null, '', adres)
+  meldAccountstap('geregistreerd')
+}
+
 // ── Aanzetten ────────────────────────────────────────────────────────────────
 
 function start(): boolean {
@@ -472,6 +488,7 @@ export function meldPagina(): void {
 
   noteer('pagina')
   kijkNaarInloggen()
+  kijkNaarGoogleRegistratie()
 
   // Een 404 wordt door de server als pagina geserveerd, dus die zien we hier.
   if (document.querySelector('[data-meet-404]')) {

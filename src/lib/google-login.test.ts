@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   googleLoginAan,
+  isNieuweGoogleRegistratie,
   moetGebruikersnaamVragen,
   veiligeVolgende,
   type GebruikerVoorGoogle,
@@ -62,6 +63,43 @@ describe('moetGebruikersnaamVragen', () => {
         null,
       ),
     ).toBe(false)
+  })
+})
+
+describe('isNieuweGoogleRegistratie', () => {
+  it('is waar als het account net is aangemaakt (INT-909)', () => {
+    expect(
+      isNieuweGoogleRegistratie({
+        ...google,
+        created_at: '2026-11-30T09:00:00.000Z',
+        last_sign_in_at: '2026-11-30T09:00:00.400Z',
+      }),
+    ).toBe(true)
+  })
+
+  it('is onwaar als de leerling al eerder inlogde', () => {
+    expect(
+      isNieuweGoogleRegistratie({
+        ...google,
+        created_at: '2026-01-01T09:00:00.000Z',
+        last_sign_in_at: '2026-11-30T09:00:00.000Z',
+      }),
+    ).toBe(false)
+  })
+
+  it('is onwaar bij een gewoon account, ook met gelijke tijden', () => {
+    expect(
+      isNieuweGoogleRegistratie({
+        app_metadata: { provider: 'email' },
+        identities: [{ provider: 'email' }],
+        created_at: '2026-11-30T09:00:00.000Z',
+        last_sign_in_at: '2026-11-30T09:00:00.000Z',
+      }),
+    ).toBe(false)
+  })
+
+  it('is onwaar zonder tijden', () => {
+    expect(isNieuweGoogleRegistratie(google)).toBe(false)
   })
 })
 

@@ -17,6 +17,8 @@ let gebruiker: {
   app_metadata?: { provider?: string }
   identities?: { provider?: string }[]
   user_metadata?: Record<string, unknown>
+  created_at?: string
+  last_sign_in_at?: string
 } | null = null
 
 /** Naam die al op het profiel staat, of `null` als die er nog niet is. */
@@ -148,6 +150,41 @@ describe('andere links naar de callback', () => {
     const bestemming = await volgDeLink('code=abc')
 
     expect(bestemming).toBe(`${ORIGIN}/nl/gebruikersnaam?next=%2Fnl%2Fdashboard`)
+  })
+
+  it('zet het registratiesein in de adresregel bij een gloednieuw Google-account (INT-909)', async () => {
+    // Supabase zet created_at en last_sign_in_at (vrijwel) gelijk bij het
+    // allereerste inloggen.
+    gebruiker = {
+      id: 'google-1',
+      app_metadata: { provider: 'google' },
+      identities: [{ provider: 'google' }],
+      user_metadata: {},
+      created_at: '2026-11-30T09:00:00.000Z',
+      last_sign_in_at: '2026-11-30T09:00:00.300Z',
+    }
+
+    const bestemming = await volgDeLink('code=abc')
+
+    expect(bestemming).toBe(
+      `${ORIGIN}/nl/gebruikersnaam?next=%2Fnl%2Fdashboard&nieuweRegistratie=1`,
+    )
+  })
+
+  it('zet geen registratiesein als het Google-account al bestond', async () => {
+    gebruiker = {
+      id: 'google-1',
+      app_metadata: { provider: 'google' },
+      identities: [{ provider: 'google' }],
+      user_metadata: {},
+      created_at: '2026-01-01T09:00:00.000Z',
+      last_sign_in_at: '2026-11-30T09:00:00.000Z',
+    }
+    profielNaam = 'wiskundefan'
+
+    const bestemming = await volgDeLink('code=abc&next=%2Fnl%2Foefenen')
+
+    expect(bestemming).toBe(`${ORIGIN}/nl/oefenen`)
   })
 
   it('slaat die vraag over als het Google-account al een naam heeft', async () => {
