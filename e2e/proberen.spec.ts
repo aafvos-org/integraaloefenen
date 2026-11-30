@@ -18,7 +18,10 @@ test('de startpagina begint meteen met een proefsom, zonder account @telefoon', 
   await expect(kop.getByRole('link', { name: 'Gratis account aanmaken' })).toHaveCount(0)
   await expect(kop.getByRole('link', { name: 'Inloggen', exact: true })).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Makkelijk' }).click()
+  // INT-865: de niveaukeuze staat er nog niet, de bezoeker start meteen bij
+  // de makkelijke som.
+  await expect(page.getByRole('button', { name: 'Makkelijk' })).toHaveCount(0)
+
   await page.getByPlaceholder('Bijv. x^3/3 + sin(x)').fill('3*x^2 + 5*x')
   await page.getByRole('button', { name: 'Nakijken' }).click()
   await expect(page.getByText('Goed gedaan!')).toBeVisible()
@@ -28,6 +31,30 @@ test('de startpagina begint meteen met een proefsom, zonder account @telefoon', 
     'href',
     /\/registreren/,
   )
+})
+
+test('de niveaukeuze verschijnt pas na de eerste poging (INT-865) @telefoon', async ({
+  page,
+}) => {
+  await page.goto('/nl')
+  await expect(page.getByText('Ander niveau proberen?')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Makkelijk' })).toHaveCount(0)
+
+  // Ook een fout antwoord telt als een eerste poging.
+  await page.getByPlaceholder('Bijv. x^3/3 + sin(x)').fill('x')
+  await page.getByRole('button', { name: 'Nakijken' }).click()
+  await expect(page.getByText('Niet helemaal goed')).toBeVisible()
+
+  await expect(page.getByText('Ander niveau proberen?')).toBeVisible()
+  const gemiddeld = page.getByRole('button', { name: 'Gemiddeld' })
+  await expect(gemiddeld).toBeVisible()
+  const box = await gemiddeld.boundingBox()
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+
+  await gemiddeld.click()
+  const invoer = page.getByPlaceholder('Bijv. x^3/3 + sin(x)')
+  await expect(invoer).toBeVisible()
+  await expect(invoer).toHaveValue('')
 })
 
 test('drie proefopgaven zonder account, daarna aanmelden @telefoon', async ({ page }) => {
