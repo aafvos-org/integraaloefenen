@@ -24,6 +24,7 @@ function nieuwAdres(): string {
 async function registreerEnBevestig(page: Page): Promise<void> {
   const email = nieuwAdres()
   await page.goto('/nl/registreren')
+  await page.getByText('Liever met e-mail en wachtwoord?').click()
   await page.locator('input[name="username"]').fill('Leerling ' + email.slice(-12))
   await page.locator('input[name="email"]').fill(email)
   await page.locator('input[name="password"]').fill(WACHTWOORD)

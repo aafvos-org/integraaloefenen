@@ -49,8 +49,18 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
       </Suspense>
 
       <div className="mt-8 rounded-xl border border-border bg-surface p-6">
-        <GoogleBlok volgende={`/${locale}/oefenen`} />
-        <SignupForm />
+        <GoogleBlok volgende={`/${locale}/oefenen`} hint={t('googleHint')} />
+        <details>
+          <summary
+            data-meet="registreren-email-uitklappen"
+            className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-text-muted hover:bg-surface-2 hover:text-text [&::-webkit-details-marker]:hidden"
+          >
+            {t('emailToggle')}
+          </summary>
+          <div className="mt-4">
+            <SignupForm />
+          </div>
+        </details>
       </div>
     </div>
   )
