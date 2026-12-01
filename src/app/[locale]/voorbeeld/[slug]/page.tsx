@@ -129,6 +129,16 @@ export default async function VoorbeeldPagina({ params }: { params: Params }) {
         </p>
       </section>
 
+      {proef && (
+        <Link
+          href={proef as '/proberen'}
+          data-meet="voorbeeld-na-antwoord-oefenen"
+          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-3 font-medium text-white shadow-sm hover:bg-accent/90"
+        >
+          {t('proefKnop')}
+        </Link>
+      )}
+
       <section className="mt-10">
         <h2 className="font-serif text-2xl text-text">{t('uitwerking')}</h2>
         <p className="mt-3 text-text-muted">
