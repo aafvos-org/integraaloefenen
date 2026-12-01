@@ -51,6 +51,7 @@ async function registreer(
   { email, wachtwoord = WACHTWOORD }: { email: string; wachtwoord?: string },
 ) {
   await page.goto('/nl/registreren')
+  await page.getByText('Liever met e-mail en wachtwoord?').click()
   await page.locator('input[name="username"]').fill(gebruikersnaamVoor(email))
   await page.locator('input[name="email"]').fill(email)
   await page.locator('input[name="password"]').fill(wachtwoord)
@@ -223,6 +224,7 @@ test('een bevestigingsmail die niet verstuurd wordt, heet ook niet verstuurd', a
 
 test('een te kort wachtwoord komt er niet doorheen', async ({ page }) => {
   await page.goto('/nl/registreren')
+  await page.getByText('Liever met e-mail en wachtwoord?').click()
   await page.locator('input[name="email"]').fill(nieuwAdres('kort'))
   const wachtwoord = page.locator('input[name="password"]')
   const herhaal = page.locator('input[name="passwordConfirm"]')
