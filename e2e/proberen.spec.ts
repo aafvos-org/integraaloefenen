@@ -143,7 +143,19 @@ test('oefenen met blok/cluster en van=voorbeeld gaat naar de bijbehorende proefp
 
 test('een antwoordpagina heeft bovenaan een eigen proefknop', async ({ page }) => {
   await page.goto('/nl/voorbeeld/1-over-x')
-  await page.getByRole('link', { name: 'Oefen dit zelf — 3 sommen, geen account' }).click()
+  // Staat ook nog eens onder het antwoord (INT-934): bovenste knop pakken.
+  await page.getByRole('link', { name: 'Oefen dit zelf — 3 sommen, geen account' }).first().click()
+  await expect(page).toHaveURL(/\/proberen\/primitieve/)
+  await expect(page.getByRole('heading', { name: 'Som 1 van 3' })).toBeVisible()
+})
+
+test('een antwoordpagina heeft ook onder het antwoord een proefknop (INT-934)', async ({
+  page,
+}) => {
+  await page.goto('/nl/voorbeeld/1-over-x')
+  const knoppen = page.getByRole('link', { name: 'Oefen dit zelf — 3 sommen, geen account' })
+  await expect(knoppen).toHaveCount(2)
+  await knoppen.last().click()
   await expect(page).toHaveURL(/\/proberen\/primitieve/)
   await expect(page.getByRole('heading', { name: 'Som 1 van 3' })).toBeVisible()
 })
