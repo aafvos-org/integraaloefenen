@@ -120,6 +120,14 @@ describe('answersMatch', () => {
     expect(answersMatch('2:1', '2 : 1', ['2:1'])).toBe(true)
   })
 
+  it('keurt los "geen" niet goed bij "geen oplossing" (INT-942)', () => {
+    // De migratie haalt 'geen' uit answer_alternatives; dit zijn de
+    // alternatieven die daarna overblijven.
+    const alternatieven = ['er is geen oplossing', 'geen oplossingen']
+    expect(answersMatch('geen', 'geen oplossing', alternatieven)).toBe(false)
+    expect(answersMatch('geen oplossing', 'geen oplossing', alternatieven)).toBe(true)
+  })
+
   it('geeft geen vrije constante weg zonder + c in het goede antwoord', () => {
     // Hier hoort geen integratieconstante bij, dus een getal ernaast is fout.
     expect(answersMatch('p=5', 'p=2')).toBe(false)
