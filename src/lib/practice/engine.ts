@@ -70,15 +70,25 @@ function gemengdeBreukNaarSom(tekst: string): string {
   return tekst.replace(/(^|[^a-z0-9.])(\d+)\s+(\d+\/\d+)/g, '$1($2+$3)')
 }
 
+/**
+ * Plak- en telefoontoetsenborden laten onzichtbare tekens achter (zero-width
+ * space, zero-width (non-)joiner, word joiner, byte-order mark). Die staan
+ * niet in JS' `\s`-klasse en blijven anders tussen de letters van een verder
+ * goed antwoord hangen, waardoor `readFormula` het niet meer kan lezen.
+ */
+const ONZICHTBARE_TEKENS = /[\u200B\u200C\u200D\u2060\uFEFF]/g
+
 export function normalizeAnswer(raw: string): string {
   const metMaaltekens = zonderFunctienotatie(
-    gemengdeBreukNaarSom(raw.toLowerCase())
+    gemengdeBreukNaarSom(raw.replace(ONZICHTBARE_TEKENS, '').toLowerCase())
       .replace(/\s+/g, ''),
   )
     // het π-toetsje van een wiskundetoetsenbord
     .replace(/π/g, 'pi')
     // het "echte" minteken dat een leerling meeplakt uit een pdf
     .replace(/−/g, '-')
+    // de deelbaarheidsstreep (∣, U+2223) die Gemini soms als absoluutstreep gebruikt
+    .replace(/∣/g, '|')
     // x² → x^2, x⁻¹ → x^-1: een hele rij machttekens wordt één exponent
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g, (reeks) =>
       '^' + [...reeks].map((teken) => MACHTCIJFERS[teken]).join(''),
