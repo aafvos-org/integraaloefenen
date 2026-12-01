@@ -55,6 +55,15 @@ describe('answersMatch', () => {
     expect(answersMatch('3x+-2', '3x-2')).toBe(true)
   })
 
+  it('negeert onzichtbare tekens uit plakwerk (INT-941)', () => {
+    // zero-width space (U+200B): komt mee uit editors en telefoontoetsenborden
+    const zws = '\u200B'
+    expect(answersMatch(`4/3${zws} ${zws} ln(3x+2)+c`, '4ln|3x + 2|/3 + c')).toBe(true)
+    expect(normalizeAnswer(`x${zws}^2`)).toBe(normalizeAnswer('x^2'))
+    // ∣ (U+2223, deelbaarheidsstreep) die Gemini soms als absoluutstreep gebruikt
+    expect(answersMatch('4ln\u22233x+2\u2223/3+c', '4ln|3x+2|/3 + c')).toBe(true)
+  })
+
   it('rekent schoolnotatie f^n(x) gelijk aan (f(x))^n', () => {
     // Op school schrijf je ln^2(x) voor (ln(x))^2 (INT-690).
     expect(answersMatch('x ln(x)^2 - 2x ln(x) + 2x + c', 'x ln^2(x) - 2x ln(x) + 2x + c')).toBe(
