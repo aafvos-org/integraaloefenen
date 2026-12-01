@@ -174,6 +174,28 @@ describe('answersMatch', () => {
     expect(answersMatch('arcsin(x)', 'arctan(x) + c')).toBe(false)
   })
 
+  it('rekent arcsin(nx) goed bij een smal domein, ook anders geschreven (INT-940)', () => {
+    // arcsin(3x) bestaat alleen op |x| ≤ 1/3, arcsin(4x) alleen op |x| ≤ 1/4:
+    // te weinig van de vaste proefpunten lagen daarbinnen om twee
+    // schrijfwijzen van dezelfde primitieve te herkennen.
+    expect(answersMatch('arcsin(3x)/3 + c', '1/3 arcsin(3x) + c')).toBe(true)
+    expect(answersMatch('(1/3)arcsin(3x) + c', '1/3 arcsin(3x) + c')).toBe(true)
+    expect(answersMatch('arcsin(4x)/4 + c', '1/4 arcsin(4x) + c')).toBe(true)
+    expect(answersMatch('1/4 asin(4x) + c', '1/4 arcsin(4x) + c')).toBe(true)
+    expect(answersMatch('0,25 arcsin(4x) + c', '1/4 arcsin(4x) + c')).toBe(true)
+    // ook zonder + c aan de kant van de leerling
+    expect(answersMatch('1/4 arcsin(4x)', '1/4 arcsin(4x) + c')).toBe(true)
+    // en een primitieve met partieel integreren, ook met een smal domein
+    expect(
+      answersMatch(
+        'x arcsin(3x) + 1/3 sqrt(1 - 9x^2) + c',
+        'x*arcsin(3x) + 1/3*sqrt(1-9x^2) + c',
+      ),
+    ).toBe(true)
+    // een echt fout antwoord blijft fout
+    expect(answersMatch('1/5 arcsin(4x) + c', '1/4 arcsin(4x) + c')).toBe(false)
+  })
+
   it('herkent de schoolnotatie voor een breuk in een ln of een macht (INT-695)', () => {
     // Op papier staat een breuk met de teller boven de noemer. Op één regel
     // zet een leerling daar losse haakjes omheen, zonder te bedenken dat de
