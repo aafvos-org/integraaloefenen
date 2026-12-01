@@ -134,12 +134,16 @@ const TE_GROOT = 1e9
  * Proefpunten die niet op ronde getallen liggen — daar zitten juist de
  * asymptoten en de nulpunten. De tweede rij ligt tussen 0 en 1 en de derde
  * boven 1, zodat er ook genoeg punten overblijven bij een `sqrt(x)` of een
- * `ln(ln(x))`, die alleen op een stuk van de x-as bestaan.
+ * `ln(ln(x))`, die alleen op een stuk van de x-as bestaan. De vierde rij zit
+ * dicht rond 0, voor een domein dat nog smaller is: `arcsin(4x)` bestaat
+ * alleen op `|x| ≤ 1/4` en had zonder deze rij maar 2 bruikbare punten over
+ * (INT-940) — te weinig om twee schrijfwijzen te vergelijken.
  */
 const PROEFPUNTEN = [
   ...verdeel(-2.5, 2.5, 13),
   ...verdeel(0.05, 0.95, 6),
   ...verdeel(1.05, 4.95, 6),
+  ...verdeel(-0.3, 0.3, 10),
 ]
 
 function verdeel(begin: number, eind: number, aantal: number): number[] {
