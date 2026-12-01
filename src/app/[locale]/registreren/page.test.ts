@@ -57,3 +57,43 @@ describe('registreren-pagina zonder Wachtwoord vergeten-link (INT-735)', () => {
     expect(inloggenPagina).toContain('forgotPassword')
   })
 })
+
+describe('registreren-pagina: Google eerst, e-mailformulier inklapbaar (INT-933)', () => {
+  it('staat het e-mailformulier achter een <details>, dicht totdat een leerling erop klikt', () => {
+    const pagina = readFileSync(
+      join(process.cwd(), 'src/app/[locale]/registreren/page.tsx'),
+      'utf8',
+    )
+
+    expect(pagina).toContain('<details>')
+    expect(pagina).toContain('<SignupForm />')
+    // Het Google-blok staat vóór de <details>, dus bovenaan.
+    const googlePositie = pagina.indexOf('<GoogleBlok')
+    const detailsPositie = pagina.indexOf('<details>')
+    expect(googlePositie).toBeGreaterThan(-1)
+    expect(googlePositie).toBeLessThan(detailsPositie)
+  })
+
+  it('geeft GoogleBlok een hint mee die alleen op /registreren verschijnt', () => {
+    const registrerenPagina = readFileSync(
+      join(process.cwd(), 'src/app/[locale]/registreren/page.tsx'),
+      'utf8',
+    )
+    const inloggenPagina = readFileSync(
+      join(process.cwd(), 'src/app/[locale]/inloggen/page.tsx'),
+      'utf8',
+    )
+
+    expect(registrerenPagina).toContain("hint={t('googleHint')}")
+    expect(inloggenPagina).not.toContain('hint=')
+  })
+
+  it('heeft de bijbehorende teksten in nl.json', () => {
+    const teksten = JSON.parse(
+      readFileSync(join(process.cwd(), 'messages/nl.json'), 'utf8'),
+    ) as { Register: Record<string, string> }
+
+    expect(teksten.Register.googleHint).toBeTruthy()
+    expect(teksten.Register.emailToggle).toBeTruthy()
+  })
+})
