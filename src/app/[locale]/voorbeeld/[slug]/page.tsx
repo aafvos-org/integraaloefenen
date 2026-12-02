@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { leesbareTekst, leesbareWiskunde } from '@/app/[locale]/theorie/leesbare-tekst'
 import { DeelKnop } from '@/components/deel-knop'
 import { Math, RichMath } from '@/components/math'
+import { ProefKnop } from '@/components/proef-knop'
 import { VideoKaart } from '@/components/video-kaart'
 import { VoorbeeldStickyBalk } from '@/components/voorbeeld-sticky-balk'
 import { SITE_CONFIG } from '@/config/site'
@@ -108,12 +109,9 @@ export default async function VoorbeeldPagina({ params }: { params: Params }) {
       )}
 
       {proef && (
-        <Link
-          href={proef as '/proberen'}
-          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-3 font-medium text-white shadow-sm hover:bg-accent/90"
-        >
+        <ProefKnop href={proef as '/proberen'} dataMeet="voorbeeld-boven-oefenen">
           {t('proefKnop')}
-        </Link>
+        </ProefKnop>
       )}
 
       <section className="mt-8 rounded-xl border border-border bg-surface p-6">
@@ -130,13 +128,9 @@ export default async function VoorbeeldPagina({ params }: { params: Params }) {
       </section>
 
       {proef && (
-        <Link
-          href={proef as '/proberen'}
-          data-meet="voorbeeld-na-antwoord-oefenen"
-          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-3 font-medium text-white shadow-sm hover:bg-accent/90"
-        >
+        <ProefKnop href={proef as '/proberen'} dataMeet="voorbeeld-na-antwoord-oefenen">
           {t('proefKnop')}
-        </Link>
+        </ProefKnop>
       )}
 
       <section className="mt-10">
