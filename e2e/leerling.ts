@@ -162,6 +162,19 @@ export function foutmelding(page: Page): Locator {
   return page.locator('p[role="alert"]')
 }
 
+/**
+ * De groene melding op een formulier ("Account aangemaakt. Klik op de link
+ * in de bevestigingsmail…").
+ *
+ * Niet via `getByRole('status')`: in `next dev` toont Next.js zelf een
+ * `<span role="status">` met de compileerstatus ("Rendering…"), en die heeft
+ * dezelfde rol. Met `p[role=status]` houden we alleen de melding over die een
+ * leerling ziet staan.
+ */
+export function statusmelding(page: Page): Locator {
+  return page.locator('p[role="status"]')
+}
+
 /** Antwoord intypen en op Nakijken drukken. */
 export async function geefAntwoord(page: Page, antwoord: string) {
   const invoer = antwoordveld(page)
