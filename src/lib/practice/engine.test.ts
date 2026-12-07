@@ -234,6 +234,24 @@ describe('answersMatch', () => {
     expect(answersMatch('(3)/(2)^(x)', 'x^2')).toBe(false)
   })
 
+  it('negeert een los sluithaakje dat nergens bij hoort (INT-984)', () => {
+    // De letterlijke invoer uit INT-984: bij de tweede term vergat de
+    // leerling een openhaakje om de breuk, waardoor de allerlaatste `)`
+    // nergens meer bij hoort. De rest van de formule is wél goed.
+    expect(
+      answersMatch(
+        '((3/2)^x)/(ln(3/2))+2x+((2/3)^x)/ln(2/3))+c',
+        '(3/2)^x / ln(3/2) + 2x + (2/3)^x / ln(2/3) + c',
+      ),
+    ).toBe(true)
+    // ook zonder de rest van de schoolbreuk-eigenaardigheden erbij
+    expect(answersMatch('x^2)', 'x^2')).toBe(true)
+    expect(answersMatch('(x+1))*2', '(x+1)*2')).toBe(true)
+    // het weghalen van het overschot maakt een echt fout antwoord niet
+    // alsnog goed
+    expect(answersMatch('x^3)', 'x^2')).toBe(false)
+  })
+
   it('leest een functienaam zonder haakjes om het argument (INT-697)', () => {
     // lnx en ln6 faalden eerder voor de hele formule (readFormula gaf null),
     // ook als de rest prima leesbaar was. Nu telt dat als ln(x) en ln(6).
