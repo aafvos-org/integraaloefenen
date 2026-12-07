@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { foutmelding, geefAntwoord, rondleidingWegklikken } from './leerling'
+import { foutmelding, geefAntwoord, rondleidingWegklikken, statusmelding } from './leerling'
 import { linkUitMail, wachtOpMail } from './postbus'
 
 /**
@@ -30,7 +30,7 @@ async function registreerEnBevestig(page: Page): Promise<void> {
   await page.locator('input[name="password"]').fill(WACHTWOORD)
   await page.locator('input[name="passwordConfirm"]').fill(WACHTWOORD)
   await page.getByRole('button', { name: 'Account aanmaken' }).click()
-  await expect(page.getByRole('status')).toBeVisible()
+  await expect(statusmelding(page)).toBeVisible()
 
   const mail = await wachtOpMail(email, BEVESTIGING)
   await page.goto(linkUitMail(mail))

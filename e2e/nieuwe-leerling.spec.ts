@@ -8,6 +8,7 @@ import {
   logIn,
   logUit,
   rondleidingWegklikken,
+  statusmelding,
 } from './leerling'
 import { kopregelsVoor, linkUitMail, wachtOpMail } from './postbus'
 
@@ -69,7 +70,7 @@ test('een nieuwe leerling registreert zich, bevestigt zijn mail en maakt zijn ee
   })
 
   await test.step('2. de site zegt dat de bevestigingsmail onderweg is', async () => {
-    await expect(page.getByRole('status')).toContainText(
+    await expect(statusmelding(page)).toContainText(
       'Klik op de link in de bevestigingsmail',
     )
     await expect(page.getByRole('link', { name: 'Naar inlogpagina' })).toBeVisible()
@@ -174,7 +175,7 @@ test('een nieuwe leerling registreert zich, bevestigt zijn mail en maakt zijn ee
 test('inloggen vóór het bevestigen zegt wat eraan schort', async ({ page }) => {
   const email = nieuwAdres('onbevestigd')
   await registreer(page, { email })
-  await expect(page.getByRole('status')).toBeVisible()
+  await expect(statusmelding(page)).toBeVisible()
 
   await page.goto('/nl/inloggen')
   await page.locator('input[name="email"]').fill(email)
@@ -196,7 +197,7 @@ test('een bevestigingsmail die niet verstuurd wordt, heet ook niet verstuurd', a
 }) => {
   const email = nieuwAdres('teSnel')
   await registreer(page, { email })
-  await expect(page.getByRole('status')).toBeVisible()
+  await expect(statusmelding(page)).toBeVisible()
 
   await page.goto('/nl/inloggen')
   await page.locator('input[name="email"]').fill(email)
