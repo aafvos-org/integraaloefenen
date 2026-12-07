@@ -261,15 +261,40 @@ function basisBreukMachtFix(bron: string): string {
 }
 
 /**
- * Lezingen van het antwoord van de leerling, letterlijk eerst. De twee fixes
- * mogen ook samen: zo komt een antwoord met allebei de schoolbreuken (zoals
- * in INT-695) ook met de combinatie overeen.
+ * Een sluithaakje dat nergens bij hoort weghalen (INT-984): een leerling die
+ * bij de ene term wel en bij de andere term per ongeluk geen openhaakje om
+ * een breuk zet, houdt zo een los sluithaakje over, bijvoorbeeld
+ * `(2/3)^x)/ln(2/3))` waar de allerlaatste `)` nergens bij hoort.
+ * `readFormula` eist dat elk token wordt gelezen, dus zo'n overschot laat de
+ * hele formule afkeuren terwijl de rest prima leesbaar is.
+ */
+function overtolligSluithaakjeWeg(bron: string): string {
+  let diepte = 0
+  let resultaat = ''
+  for (const teken of bron) {
+    if (teken === '(') diepte++
+    else if (teken === ')') {
+      if (diepte === 0) continue
+      diepte--
+    }
+    resultaat += teken
+  }
+  return resultaat
+}
+
+/**
+ * Lezingen van het antwoord van de leerling, letterlijk eerst. De fixes mogen
+ * ook samen: zo komt een antwoord met meerdere van deze eigenaardigheden
+ * tegelijk (zoals in INT-695) ook met de combinatie overeen.
  */
 function schoolbreukLezingen(student: string): string[] {
-  const metLnFix = lnBreukFix(student)
-  const metMachtFix = basisBreukMachtFix(student)
-  const metBeideFixes = basisBreukMachtFix(metLnFix)
-  return [...new Set([student, metLnFix, metMachtFix, metBeideFixes])]
+  const zonderOverschot = overtolligSluithaakjeWeg(student)
+  return [...new Set([student, zonderOverschot].flatMap((basis) => {
+    const metLnFix = lnBreukFix(basis)
+    const metMachtFix = basisBreukMachtFix(basis)
+    const metBeideFixes = basisBreukMachtFix(metLnFix)
+    return [basis, metLnFix, metMachtFix, metBeideFixes]
+  }))]
 }
 
 /** Rekent een formule uit, of geeft `null` waar hij niet bestaat. */
