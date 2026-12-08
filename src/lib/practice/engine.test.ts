@@ -252,6 +252,28 @@ describe('answersMatch', () => {
     expect(answersMatch('x^3)', 'x^2')).toBe(false)
   })
 
+  it('leest een e-macht of grondtal-macht zonder haakjes om de exponent (INT-998)', () => {
+    // De drie voorbeeldvragen uit INT-998: schoolnotatie zonder haakjes om
+    // een lineaire exponent (e^3x, 2^3x) wordt nu ook goedgekeurd.
+    expect(answersMatch('1/3 e^3x +c', 'e^(3x)/3 + c')).toBe(true)
+    expect(answersMatch('(2^3x)/(3ln(2))+c', '2^(3x)/(3ln(2))+c')).toBe(true)
+    expect(
+      answersMatch(
+        '4/3 cos(1-3x)+1/4 e^4x +c',
+        '4/3 cos(1 - 3x) + e^(4x)/4 + c',
+      ),
+    ).toBe(true)
+    // ook los, zonder de rest van de som eromheen
+    expect(answersMatch('e^3x', 'e^(3x)')).toBe(true)
+    expect(answersMatch('2^3x', '2^(3x)')).toBe(true)
+    // de letterlijke lezing (e^3)*x blijft bestaan waar dat wél het goede
+    // antwoord is
+    expect(answersMatch('2^3x', '8x')).toBe(true)
+    expect(answersMatch('e^3x', '(e^3)*x')).toBe(true)
+    // een echt fout antwoord blijft fout
+    expect(answersMatch('e^3x', 'e^(3x)/3')).toBe(false)
+  })
+
   it('leest een functienaam zonder haakjes om het argument (INT-697)', () => {
     // lnx en ln6 faalden eerder voor de hele formule (readFormula gaf null),
     // ook als de rest prima leesbaar was. Nu telt dat als ln(x) en ln(6).
