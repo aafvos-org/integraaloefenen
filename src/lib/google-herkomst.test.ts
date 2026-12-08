@@ -33,10 +33,11 @@ describe('isGoogleZoekdomein', () => {
 })
 
 describe('isZoekmachineZoekdomein', () => {
-  it('herkent Google, Bing en Ecosia', () => {
+  it('herkent Google, Bing, Ecosia en DuckDuckGo', () => {
     expect(isZoekmachineZoekdomein('google.nl')).toBe(true)
     expect(isZoekmachineZoekdomein('bing.com')).toBe(true)
     expect(isZoekmachineZoekdomein('ecosia.org')).toBe(true)
+    expect(isZoekmachineZoekdomein('duckduckgo.com')).toBe(true)
   })
 
   it('wijst een ander domein af dat met "bing" begint', () => {
@@ -46,6 +47,11 @@ describe('isZoekmachineZoekdomein', () => {
 
   it('wijst Ecosia met een andere TLD af', () => {
     expect(isZoekmachineZoekdomein('ecosia.com')).toBe(false)
+  })
+
+  it('wijst DuckDuckGo met een andere TLD of een ander domein af', () => {
+    expect(isZoekmachineZoekdomein('duckduckgo.org')).toBe(false)
+    expect(isZoekmachineZoekdomein('duckduckgolookalike.com')).toBe(false)
   })
 
   it('wijst chatgpt en lege verwijzers af', () => {

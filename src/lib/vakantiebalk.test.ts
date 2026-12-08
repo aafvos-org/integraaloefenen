@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { BRON_TABBLAD } from './bron'
-import { BING_ZOEKDOMEIN, ECOSIA_ZOEKDOMEIN, GOOGLE_ZOEKDOMEIN } from './google-herkomst'
+import {
+  BING_ZOEKDOMEIN,
+  DUCKDUCKGO_ZOEKDOMEIN,
+  ECOSIA_ZOEKDOMEIN,
+  GOOGLE_ZOEKDOMEIN,
+} from './google-herkomst'
 import { VAKANTIE_BALK_ID, scriptDatVakantieBalkToont } from './vakantiebalk'
 
 describe('scriptDatVakantieBalkToont', () => {
@@ -70,13 +75,14 @@ describe('scriptDatVakantieBalkToont', () => {
     expect(scriptDatVakantieBalkToont()).toContain(VAKANTIE_BALK_ID)
   })
 
-  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-727, INT-896)', () => {
+  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-727, INT-896, INT-994)', () => {
     const script = scriptDatVakantieBalkToont()
     const matches = [...script.matchAll(/\/(\^[^/]+)\/\.test\(h\)/g)].map((treffer) => treffer[1])
     expect(matches).toEqual([
       GOOGLE_ZOEKDOMEIN.source,
       BING_ZOEKDOMEIN.source,
       ECOSIA_ZOEKDOMEIN.source,
+      DUCKDUCKGO_ZOEKDOMEIN.source,
     ])
   })
 
@@ -106,7 +112,7 @@ describe('scriptDatVakantieBalkToont', () => {
       ).toBe(true)
     })
 
-    it('blijft verborgen bij een Bing- of Ecosia-verwijzer zonder ?van= (INT-896)', () => {
+    it('blijft verborgen bij een Bing-, Ecosia- of DuckDuckGo-verwijzer zonder ?van= (INT-896, INT-994)', () => {
       expect(
         draaiScript(MIDDEN_IN_PERIODE, { referrer: 'https://www.bing.com/search?q=integreren' })
           .hidden,
@@ -114,6 +120,11 @@ describe('scriptDatVakantieBalkToont', () => {
       expect(
         draaiScript(MIDDEN_IN_PERIODE, {
           referrer: 'https://www.ecosia.org/search?q=integreren',
+        }).hidden,
+      ).toBe(true)
+      expect(
+        draaiScript(MIDDEN_IN_PERIODE, {
+          referrer: 'https://duckduckgo.com/?q=integreren',
         }).hidden,
       ).toBe(true)
     })

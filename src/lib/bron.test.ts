@@ -11,7 +11,12 @@ import {
   padNaarAanmelden,
   scriptDatBronOnthoudt,
 } from './bron'
-import { BING_ZOEKDOMEIN, ECOSIA_ZOEKDOMEIN, GOOGLE_ZOEKDOMEIN } from './google-herkomst'
+import {
+  BING_ZOEKDOMEIN,
+  DUCKDUCKGO_ZOEKDOMEIN,
+  ECOSIA_ZOEKDOMEIN,
+  GOOGLE_ZOEKDOMEIN,
+} from './google-herkomst'
 
 describe('leesBron', () => {
   it('herkent de vaste woorden', () => {
@@ -94,17 +99,18 @@ describe('scriptDatBronOnthoudt', () => {
     expect(script).not.toContain('document.referrer.search')
   })
 
-  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-896)', () => {
+  it('gebruikt dezelfde zoekmachine-regels als in google-herkomst.ts (INT-896, INT-994)', () => {
     const script = scriptDatBronOnthoudt()
     const matches = [...script.matchAll(/\/(\^[^/]+)\/\.test\(h\)/g)].map((treffer) => treffer[1])
     expect(matches).toEqual([
       GOOGLE_ZOEKDOMEIN.source,
       BING_ZOEKDOMEIN.source,
       ECOSIA_ZOEKDOMEIN.source,
+      DUCKDUCKGO_ZOEKDOMEIN.source,
     ])
   })
 
-  it('onthoudt bron google bij een Bing- of Ecosia-verwijzer (INT-896)', () => {
+  it('onthoudt bron google bij een Bing-, Ecosia- of DuckDuckGo-verwijzer (INT-896, INT-994)', () => {
     const script = scriptDatBronOnthoudt()
     const draaiMetVerwijzer = (referrer: string) => {
       const opslag: Record<string, string> = {}
@@ -120,6 +126,7 @@ describe('scriptDatBronOnthoudt', () => {
     }
     expect(draaiMetVerwijzer('https://www.bing.com/search?q=integreren')).toBe('google')
     expect(draaiMetVerwijzer('https://www.ecosia.org/search?q=integreren')).toBe('google')
+    expect(draaiMetVerwijzer('https://duckduckgo.com/?q=integreren')).toBe('google')
     expect(draaiMetVerwijzer('https://example.com')).toBeUndefined()
   })
 })
