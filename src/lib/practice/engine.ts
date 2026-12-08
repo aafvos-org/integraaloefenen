@@ -283,18 +283,34 @@ function overtolligSluithaakjeWeg(bron: string): string {
 }
 
 /**
+ * Kale exponent: `e^3x` bedoeld als `e^(3x)` (INT-998).
+ *
+ * Zonder haakjes om de exponent leest `readFormula` de macht alleen over het
+ * cijfer: `e^3x` wordt `(e^3)*x`, niet `e^(3x)`. Dat is de wiskundig
+ * letterlijke lezing (en blijft dat ook — zie `schoolbreukLezingen`), maar op
+ * school schrijft niemand haakjes om een exponent die toch al bij elkaar
+ * hoort, dus we proberen dit ook als extra lezing van het antwoord van de
+ * leerling. Nooit op het goede antwoord: dat moet gewoon met haakjes.
+ */
+function kaleExponentFix(bron: string): string {
+  return bron.replace(/\^(-?\d+x)\b/g, '^($1)')
+}
+
+/**
  * Lezingen van het antwoord van de leerling, letterlijk eerst. De fixes mogen
  * ook samen: zo komt een antwoord met meerdere van deze eigenaardigheden
  * tegelijk (zoals in INT-695) ook met de combinatie overeen.
  */
 function schoolbreukLezingen(student: string): string[] {
   const zonderOverschot = overtolligSluithaakjeWeg(student)
-  return [...new Set([student, zonderOverschot].flatMap((basis) => {
-    const metLnFix = lnBreukFix(basis)
-    const metMachtFix = basisBreukMachtFix(basis)
-    const metBeideFixes = basisBreukMachtFix(metLnFix)
-    return [basis, metLnFix, metMachtFix, metBeideFixes]
-  }))]
+  return [...new Set([student, zonderOverschot].flatMap((basis) =>
+    [basis, kaleExponentFix(basis)].flatMap((kandidaat) => {
+      const metLnFix = lnBreukFix(kandidaat)
+      const metMachtFix = basisBreukMachtFix(kandidaat)
+      const metBeideFixes = basisBreukMachtFix(metLnFix)
+      return [kandidaat, metLnFix, metMachtFix, metBeideFixes]
+    }),
+  ))]
 }
 
 /** Rekent een formule uit, of geeft `null` waar hij niet bestaat. */
