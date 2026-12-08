@@ -15,7 +15,14 @@ import { createClient } from '@/lib/supabase/browser'
  * een klik: zo hoeft de paginaserver `searchParams` niet te lezen, en blijft
  * inloggen/registreren statisch (zie INT-519).
  */
-export function GoogleKnop({ volgende }: { volgende: string }) {
+export function GoogleKnop({
+  volgende,
+  dataMeet,
+}: {
+  volgende: string
+  /** Eigen klikmeting per plek waar de knop staat (zie `src/components/klikmeting.tsx`). */
+  dataMeet?: string
+}) {
   const t = useTranslations('Google')
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState(false)
@@ -52,6 +59,7 @@ export function GoogleKnop({ volgende }: { volgende: string }) {
     <div className="space-y-3">
       <button
         type="button"
+        data-meet={dataMeet}
         onClick={doorgaan}
         disabled={bezig}
         className="inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-md border border-border bg-surface-2 px-4 py-2.5 font-medium text-text transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
