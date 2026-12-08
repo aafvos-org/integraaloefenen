@@ -4,24 +4,29 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { ErrorBanner } from '@/components/ui'
-import { leesBron } from '@/lib/bron'
+import { leesBron, type Bron } from '@/lib/bron'
 import { veiligeVolgende } from '@/lib/google-login'
 import { createClient } from '@/lib/supabase/browser'
 
 /**
  * Knop "Doorgaan met Google". De pagina rendert hem alleen als de vlag aan staat.
  *
- * `bron` komt uit `?van=` in de adresregel. Die leest deze knop zelf, pas bij
- * een klik: zo hoeft de paginaserver `searchParams` niet te lezen, en blijft
- * inloggen/registreren statisch (zie INT-519).
+ * Standaard komt `bron` uit `?van=` in de adresregel, pas bij een klik
+ * gelezen: zo hoeft de paginaserver `searchParams` niet te lezen, en blijft
+ * inloggen/registreren statisch (zie INT-519). Een pagina die de bron al
+ * zelf kent — zoals /proberen, die hem uit de tabblad-opslag haalt in plaats
+ * van de adresregel (INT-767) — geeft hem door via de `bron`-prop; die
+ * overschrijft dan het lezen uit de URL (INT-993).
  */
 export function GoogleKnop({
   volgende,
   dataMeet,
+  bron,
 }: {
   volgende: string
   /** Eigen klikmeting per plek waar de knop staat (zie `src/components/klikmeting.tsx`). */
   dataMeet?: string
+  bron?: Bron | null
 }) {
   const t = useTranslations('Google')
   const [bezig, setBezig] = useState(false)
@@ -34,8 +39,9 @@ export function GoogleKnop({
       const supabase = createClient()
       const terug = new URL('/auth/callback', window.location.origin)
       terug.searchParams.set('next', veiligeVolgende(volgende))
-      const bron = leesBron(new URLSearchParams(window.location.search).get('van'))
-      if (bron) terug.searchParams.set('bron', bron)
+      const gevondenBron =
+        bron !== undefined ? bron : leesBron(new URLSearchParams(window.location.search).get('van'))
+      if (gevondenBron) terug.searchParams.set('bron', gevondenBron)
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

@@ -87,3 +87,41 @@ describe('proberen-client klik op het succesvlak na een goed antwoord (INT-615)'
     expect(knopBlok).not.toMatch(/onClick=\{verder\}[^>]*data-meet="proberen-volgende"/)
   })
 })
+
+describe('proberen-client knop "Doorgaan met Google" op klaar-scherm en bewaar-balk (INT-993)', () => {
+  it('geeft de eigen bron mee aan GoogleKnop, in plaats van alleen op ?van= in de adresregel te vertrouwen', () => {
+    const bron = readFileSync(
+      join(process.cwd(), "src/app/[locale]/proberen/[hoofdstuk]/proberen-client.tsx"),
+      'utf8',
+    )
+
+    // Zonder bron-prop leest GoogleKnop zelf ?van= uit de adresregel (zie
+    // google-knop.tsx) — maar op /proberen staat die meestal niet, want deze
+    // pagina gebruikt bronUitTabblad() (INT-767), niet de adresregel. Elke
+    // <GoogleKnop> op deze pagina moet dus zelf `bron={bron}` meegeven,
+    // anders mist de OAuth-callback `bron=proberen` (Controleur-fout op PR
+    // #198).
+    const googleKnopAanroepen = bron.match(/<GoogleKnop\b[\s\S]*?\/>/g) ?? []
+    expect(googleKnopAanroepen.length).toBeGreaterThanOrEqual(2)
+    for (const aanroep of googleKnopAanroepen) {
+      expect(aanroep).toMatch(/bron=\{bron\}/)
+    }
+  })
+
+  it('houdt de "Liever met e-mail?"-link in de bewaar-balk minstens 44px hoog', () => {
+    const bron = readFileSync(
+      join(process.cwd(), "src/app/[locale]/proberen/[hoofdstuk]/proberen-client.tsx"),
+      'utf8',
+    )
+
+    // Op het klaar-scherm had deze link al min-h-11, maar in de sticky
+    // bewaar-balk ontbrak die klasse: op een telefoon was de link daar
+    // kleiner dan de duim-maat van ~44px (Controleur-fout op PR #198).
+    const bewaarBalkBlok = bron.slice(bron.indexOf('bewaarBalkZichtbaar &&'))
+    const linkBlok = bewaarBalkBlok.slice(
+      bewaarBalkBlok.indexOf('Liever met e-mail?') - 300,
+      bewaarBalkBlok.indexOf('Liever met e-mail?'),
+    )
+    expect(linkBlok).toMatch(/min-h-11/)
+  })
+})

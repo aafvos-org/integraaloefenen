@@ -140,7 +140,9 @@ export function ProberenClient({
             Je klasgenoot kan dezelfde drie sommen maken zonder account.
           </p>
           <div className="mt-5 space-y-3">
-            {googleAan && <GoogleKnop volgende="/nl/oefenen" dataMeet="proberen-klaar-google" />}
+            {googleAan && (
+              <GoogleKnop volgende="/nl/oefenen" dataMeet="proberen-klaar-google" bron={bron} />
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={aanmelden}
@@ -295,12 +297,16 @@ export function ProberenClient({
               {googleAan ? (
                 <>
                   <div className="w-44 shrink-0 sm:w-52">
-                    <GoogleKnop volgende="/nl/oefenen" dataMeet="proberen-bewaar-balk-google" />
+                    <GoogleKnop
+                      volgende="/nl/oefenen"
+                      dataMeet="proberen-bewaar-balk-google"
+                      bron={bron}
+                    />
                   </div>
                   <Link
                     href={aanmelden}
                     data-meet="proberen-bewaar-balk-registreren"
-                    className="text-sm font-medium text-accent underline underline-offset-2"
+                    className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-2"
                   >
                     Liever met e-mail?
                   </Link>
