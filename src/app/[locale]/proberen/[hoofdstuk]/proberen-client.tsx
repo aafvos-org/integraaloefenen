@@ -4,12 +4,14 @@ import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { DeelKnop } from '@/components/deel-knop'
+import { GoogleKnop } from '@/components/google-knop'
 import { MathKeyboard } from '@/components/math-keyboard'
 import { Math as TeX, RichMath } from '@/components/math'
 import { GoedAntwoord, OpgaveTekst, useAntwoordInvoer } from '@/components/oefenkaart'
 import { Button } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { bronUitTabblad, padNaarAanmelden } from '@/lib/bron'
+import { googleLoginAan } from '@/lib/google-login'
 import { toLatexPreview } from '@/lib/practice/input'
 import { antwoordPrefix, opdrachtSleutel } from '@/lib/practice/opdracht'
 
@@ -56,6 +58,7 @@ export function ProberenClient({
     () => 'proberen' as const,
   )
   const aanmelden = padNaarAanmelden('/registreren', bron)
+  const googleAan = googleLoginAan()
 
   function verder() {
     if (laatste) {
@@ -136,15 +139,24 @@ export function ProberenClient({
           <p className="mt-2 text-sm text-text">
             Je klasgenoot kan dezelfde drie sommen maken zonder account.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link
-              href={aanmelden}
-              data-meet="proberen-klaar-registreren"
-              className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-white"
-            >
-              Maak een gratis account
-            </Link>
-            <DeelKnop />
+          <div className="mt-5 space-y-3">
+            {googleAan && (
+              <GoogleKnop volgende="/nl/oefenen" dataMeet="proberen-klaar-google" bron={bron} />
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={aanmelden}
+                data-meet="proberen-klaar-registreren"
+                className={
+                  googleAan
+                    ? 'inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-2'
+                    : 'inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-white'
+                }
+              >
+                {googleAan ? 'Liever met e-mail?' : 'Maak een gratis account'}
+              </Link>
+              <DeelKnop />
+            </div>
           </div>
         </div>
       </main>
@@ -282,13 +294,32 @@ export function ProberenClient({
               account, en dat blijft zo.
             </p>
             <div className="flex items-center gap-2">
-              <Link
-                href={aanmelden}
-                data-meet="proberen-bewaar-balk-registreren"
-                className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-white"
-              >
-                Gratis account maken
-              </Link>
+              {googleAan ? (
+                <>
+                  <div className="w-44 shrink-0 sm:w-52">
+                    <GoogleKnop
+                      volgende="/nl/oefenen"
+                      dataMeet="proberen-bewaar-balk-google"
+                      bron={bron}
+                    />
+                  </div>
+                  <Link
+                    href={aanmelden}
+                    data-meet="proberen-bewaar-balk-registreren"
+                    className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-2"
+                  >
+                    Liever met e-mail?
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href={aanmelden}
+                  data-meet="proberen-bewaar-balk-registreren"
+                  className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-white"
+                >
+                  Gratis account maken
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setBewaarBalkWeg(true)}
