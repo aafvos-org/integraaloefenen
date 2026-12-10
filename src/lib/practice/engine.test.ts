@@ -106,6 +106,18 @@ describe('answersMatch', () => {
     expect(answersMatch('-2/x+5/(3x^3)+2c', '-2/x+5/(3x^3)+c')).toBe(true)
   })
 
+  it('haalt een c binnen haakjes niet weg: dat is geen integratieconstante', () => {
+    // Een c diep in de formule verandert de functie echt, dus mag niet als
+    // "losse constante" verdwijnen - anders zou een fout antwoord goed
+    // gerekend worden (Controleur, INT-1011).
+    expect(answersMatch('ln(x+c)', 'ln(x) + c')).toBe(false)
+    expect(answersMatch('e^(x+c)', 'e^x + c')).toBe(false)
+    expect(answersMatch('sin(x+c)', 'sin(x) + c')).toBe(false)
+    expect(answersMatch('(x+c)^2', 'x^2 + c')).toBe(false)
+    expect(answersMatch('cos(x+c)', 'cos(x) + c')).toBe(false)
+    expect(answersMatch('arctan(x+c)', 'arctan(x) + c')).toBe(false)
+  })
+
   it('rekent een andere, even geldige constante bij + c goed', () => {
     // Bij een onbepaalde integraal loopt c over alle getallen: F(x) + c en
     // F(x) - 1 + c zijn precies dezelfde verzameling primitieven. Wie via de

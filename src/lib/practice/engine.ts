@@ -172,18 +172,42 @@ function verdeel(begin: number, eind: number, aantal: number): number[] {
  * Een leerling typt de constante weleens twee keer (`+c ... +c`, per ongeluk
  * dubbel ingevoerd) of als `+2c` (nog steeds één willekeurige constante: twee
  * keer of twee maal een vrije constante is nog steeds een vrije constante).
- * Daarom halen we elk los `[+-]c` of `[+-]Nc` weg, waar in de formule het ook
- * staat, niet alleen de laatste. De negative lookahead voorkomt dat we een
- * `c` midden in een functienaam raken (`arccos`, `acos`): die wordt altijd
- * gevolgd door een letter, cijfer of `(`, een losse constante nooit.
+ * Daarom halen we elk los `[+-]c` of `[+-]Nc` weg, niet alleen de laatste —
+ * maar **alleen op haakjesdiepte 0**: een `c` binnen haakjes verandert de
+ * functie wél (`ln(x+c)` is niet hetzelfde als `ln(x)+c`, ook niet voor een
+ * willekeurige c), dus die moet een losse, onleesbare `c` blijven en mag niet
+ * verdwijnen. De negative lookahead voorkomt dat we een `c` midden in een
+ * functienaam raken (`arccos`, `acos`): die wordt altijd gevolgd door een
+ * letter, cijfer of `(`, een losse constante nooit.
  *
  * Blijft er niets over, dan was de hele formule alleen maar `c`-termen: dat
  * is geen antwoord, dus dan geven we de ongewijzigde tekst terug zodat die
  * verderop alsnog niet leesbaar is.
+ *
+ * `diepte <= 0` (niet `=== 0`): een los sluithaakje dat nergens bij hoort
+ * (INT-984, bijvoorbeeld `...ln(2/3))+c`) duwt de diepte even in de min.
+ * Op dat punt staat er geen openstaand haakje meer open, dus telt de `c`
+ * erna nog steeds als losse constante.
  */
 function zonderIntegratieconstante(genormaliseerd: string): string {
-  const zonderC = genormaliseerd.replace(/[+-]\d*c(?![a-z0-9(])/g, '')
-  return zonderC === '' ? genormaliseerd : zonderC
+  let diepte = 0
+  let resultaat = ''
+  let i = 0
+  while (i < genormaliseerd.length) {
+    const teken = genormaliseerd[i]
+    if (teken === '(') diepte++
+    else if (teken === ')') diepte--
+    if (diepte <= 0 && (teken === '+' || teken === '-')) {
+      const match = /^[+-]\d*c(?![a-z0-9(])/.exec(genormaliseerd.slice(i))
+      if (match) {
+        i += match[0].length
+        continue
+      }
+    }
+    resultaat += teken
+    i++
+  }
+  return resultaat === '' ? genormaliseerd : resultaat
 }
 
 // =====================================================================
