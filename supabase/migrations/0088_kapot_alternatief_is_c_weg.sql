@@ -6,11 +6,14 @@
 -- goedgekeurde schrijfwijze met '=C' in plaats van '+C'. Dat is geen geldige
 -- primitieve-notatie en answersMatch/zelfdeFunctie keurt dit ook niet goed
 -- als wiskundig gelijk aan het antwoord; het werkte alleen als letterlijke
--- stringmatch. Het canonieke antwoord '4x^2 sqrt(x) + c' klopt en blijft
--- staan; na deze migratie heeft de vraag geen alternatieven meer.
+-- stringmatch. Het canonieke antwoord '4x^2 sqrt(x) + c' bij deze vraag klopt
+-- en blijft staan.
 --
--- Herkenning is het vraag-id zelf: dit id is hetzelfde op elke omgeving
--- omdat de oefenvragen uit supabase/migrations/ komen, niet uit seed.sql.
+-- Deze vraag is AI-gegenereerd en staat niet met een vast id in
+-- supabase/migrations/ (het id ontstaat pas bij invoegen, dus verschilt per
+-- omgeving). Herkenning is daarom de tekst van het kapotte alternatief zelf;
+-- op een lege lokale Supabase bestaat de vraag niet en raakt deze migratie
+-- dan niets.
 --
 -- Twee keer draaien haalt niets extra weg: het alternatief staat er dan al
 -- niet meer.
@@ -20,21 +23,12 @@ BEGIN;
 
 UPDATE public.questions_new AS q
 SET answer_alternatives = array_remove(q.answer_alternatives, '10(2)/(5)x^(2)sqrt(x)=C')
-WHERE q.id = '5bd7a21f-6afa-47da-8455-9a1cf005e227'
-  AND '10(2)/(5)x^(2)sqrt(x)=C' = ANY (q.answer_alternatives);
+WHERE '10(2)/(5)x^(2)sqrt(x)=C' = ANY (q.answer_alternatives);
 
 DO $do$
 DECLARE
   n int;
 BEGIN
-  SELECT count(*) INTO n
-  FROM public.questions_new q
-  WHERE q.id = '5bd7a21f-6afa-47da-8455-9a1cf005e227'
-    AND q.answer = '4x^2 sqrt(x) + c';
-  IF n <> 1 THEN
-    RAISE EXCEPTION 'De vraag met het goede antwoord hoort te blijven, gevonden %', n;
-  END IF;
-
   SELECT count(*) INTO n
   FROM public.questions_new q, unnest(q.answer_alternatives) AS alt
   WHERE alt ~ '= *[Cc]' AND alt !~ '\+ *[Cc]';
