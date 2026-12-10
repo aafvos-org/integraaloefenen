@@ -99,6 +99,13 @@ describe('answersMatch', () => {
     expect(answersMatch('x^3', 'x^3 - c')).toBe(true)
   })
 
+  it('rekent een dubbele of vermenigvuldigde integratieconstante goed (INT-1011)', () => {
+    // Per ongeluk twee keer + c getypt, of + 2c: beide zijn nog steeds één
+    // willekeurige constante, dus nog steeds een goede primitieve.
+    expect(answersMatch('-2/x+c+5/(3x^3)+c', '-2/x+5/(3x^3)+c')).toBe(true)
+    expect(answersMatch('-2/x+5/(3x^3)+2c', '-2/x+5/(3x^3)+c')).toBe(true)
+  })
+
   it('rekent een andere, even geldige constante bij + c goed', () => {
     // Bij een onbepaalde integraal loopt c over alle getallen: F(x) + c en
     // F(x) - 1 + c zijn precies dezelfde verzameling primitieven. Wie via de
