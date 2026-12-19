@@ -38,6 +38,17 @@ describe('study-card: eerste-meester-tip (INT-1037)', () => {
       'utf8',
     )
     expect(bron).toMatch(/from '@\/lib\/meester-tip'/)
-    expect(bron).toMatch(/result\.mastered && magEersteMeesterTipTonen\(\)/)
+    expect(bron).toMatch(/result\.justMastered && magEersteMeesterTipTonen\(\)/)
+  })
+
+  it('gebruikt de overgang naar meester (justMastered), niet de huidige status (mastered)', () => {
+    // result.mastered blijft waar bij elk goed antwoord binnen een onderdeel
+    // dat al lang meester was (zie progress.ts: eenmaal beheerst blijft
+    // beheerst). De tip hoort alleen bij de echte overgang te verschijnen.
+    const bron = readFileSync(
+      join(process.cwd(), 'src/app/[locale]/oefenen/study-card.tsx'),
+      'utf8',
+    )
+    expect(bron).not.toMatch(/result\.mastered && magEersteMeesterTipTonen\(\)/)
   })
 })

@@ -202,13 +202,25 @@ describe('submitStudyAnswerAction', () => {
   it('zet het onderdeel op beheerst bij drie goed op rij', async () => {
     const result = await submitStudyAnswerAction('q1', '1/3x^3 + c')
 
-    expect(result).toMatchObject({ kind: 'correct', streak: 3, mastered: true })
+    expect(result).toMatchObject({ kind: 'correct', streak: 3, mastered: true, justMastered: true })
     expect(progress.status).toBe('mastered')
     expect(progress.mastered_at).not.toBeNull()
     expect(progress.total_answered).toBe(3)
     expect(progress.total_correct).toBe(3)
     expect(answers).toHaveLength(1)
     expect(answers[0].is_correct).toBe(true)
+  })
+
+  it('zet justMastered niet nog eens bij een volgend goed antwoord op een al beheerst onderdeel (INT-1037)', async () => {
+    // Was al beheerst vóór dit antwoord: result.mastered is daarna ook waar
+    // (zie progress.ts), maar er is nu niets net afgerond. Alleen de echte
+    // overgang hoort justMastered waar te maken, zodat de klasgenoot-tip bij
+    // het meester maken niet bij elk volgend goed antwoord terugkomt.
+    progress = { ...freshProgress(5, 5), status: 'mastered', mastered_at: '2026-09-01T10:00:00.000Z' }
+
+    const result = await submitStudyAnswerAction('q1', '1/3x^3 + c')
+
+    expect(result).toMatchObject({ kind: 'correct', mastered: true, justMastered: false })
   })
 
   it('zet de reeks terug op 0 bij een fout antwoord', async () => {

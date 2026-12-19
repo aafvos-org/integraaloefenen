@@ -146,9 +146,10 @@ export function StudyCard({
           setToonDeelTip(true)
         }
         // Los van de tip hierboven: het eerste onderwerp dat ooit meester
-        // wordt op dit apparaat, niet elk goed antwoord binnen een reeds
-        // meester onderwerp (de vlag voorkomt dat toch).
-        if (result.mastered && magEersteMeesterTipTonen()) {
+        // wordt op dit apparaat. result.justMastered is alleen waar bij de
+        // echte overgang, niet bij elk goed antwoord binnen een onderdeel
+        // dat al lang meester was (de vlag voorkomt dubbel tonen toch ook).
+        if (result.justMastered && magEersteMeesterTipTonen()) {
           onthoudEersteMeesterTipGetoond()
           setToonMeesterTip(true)
         }

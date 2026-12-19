@@ -23,7 +23,14 @@ const MELDEN_MISLUKT = 'Melden lukte niet. Probeer het nog een keer.'
 type DB = Awaited<ReturnType<typeof createClient>>
 
 export type StudyResult =
-  | { kind: 'correct'; sessionId: string; streak: number; mastered: boolean }
+  | {
+      kind: 'correct'
+      sessionId: string
+      streak: number
+      mastered: boolean
+      /** Of dit onderwerp door dit antwoord voor het eerst meester werd (niet bij elk goed antwoord binnen een al beheerst onderdeel). */
+      justMastered: boolean
+    }
   | {
       kind: 'incorrect'
       sessionId: string
@@ -121,6 +128,7 @@ export async function submitStudyAnswerAction(
       sessionId,
       streak: progress.correct_streak,
       mastered: progress.status === 'mastered',
+      justMastered: progress.justMastered,
     }
   }
 
@@ -262,5 +270,8 @@ async function applyProgress(
     )
     return null
   }
-  return data
+  // De overgang zelf, niet de status erna: beheerst blijft beheerst (zie
+  // progress.ts), dus elk goed antwoord binnen een al beheerst onderdeel
+  // heeft anders ook mastered: true, zonder dat er net iets is afgerond.
+  return { ...data, justMastered: p.status !== 'mastered' && data.status === 'mastered' }
 }
