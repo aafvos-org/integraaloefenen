@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { TESTLEERLING, foutmelding } from './leerling'
 
@@ -12,12 +12,26 @@ import { TESTLEERLING, foutmelding } from './leerling'
  * het probleem dat deze taak moest oplossen, maar dan verborgen achter één
  * mislukte poging.
  */
+
+/**
+ * Wacht tot het verborgen veld de onthouden waarde heeft. Zonder dit kan de
+ * test zelf sneller zijn dan de hydratie van de pagina: het veld begint
+ * server-gerenderd leeg en React vult het pas bij na het laden (zie
+ * `login-form.tsx`). Hetzelfde patroon als `kiesOpgave` en `menuMetUitloggen`
+ * in `leerling.ts` voor "de eerste klik kan te vroeg komen".
+ */
+async function wachtTotHoofdstukGelezenIs(page: Page, hoofdstuk: string) {
+  await expect(page.locator('input[name="hoofdstuk"]')).toHaveValue(hoofdstuk)
+}
+
 test('een gelukte inlogpoging na /proberen/<hoofdstuk> gaat naar dat hoofdstuk, niet naar het lege dashboard', async ({
   page,
 }) => {
   await page.goto('/nl/proberen/primitieve')
 
   await page.goto('/nl/inloggen')
+  await wachtTotHoofdstukGelezenIs(page, 'primitieve')
+
   await page.locator('input[name="email"]').fill(TESTLEERLING.email)
   await page.locator('input[name="password"]').fill(TESTLEERLING.wachtwoord)
   await page.getByRole('button', { name: 'Inloggen' }).click()
@@ -31,6 +45,8 @@ test('mislukte eerste inlogpoging verliest het onthouden hoofdstuk niet; de twee
   await page.goto('/nl/proberen/primitieve')
 
   await page.goto('/nl/inloggen')
+  await wachtTotHoofdstukGelezenIs(page, 'primitieve')
+
   await page.locator('input[name="email"]').fill(TESTLEERLING.email)
   await page.locator('input[name="password"]').fill('duidelijk-fout-wachtwoord')
   await page.getByRole('button', { name: 'Inloggen' }).click()
@@ -39,7 +55,11 @@ test('mislukte eerste inlogpoging verliest het onthouden hoofdstuk niet; de twee
     'Onjuiste combinatie van e-mailadres en wachtwoord.',
   )
   await expect(page).toHaveURL(/\/nl\/inloggen/)
+  // Het verborgen veld hoort, ook na de mislukte poging, nog steeds de
+  // onthouden waarde te hebben — dat is precies wat deze test controleert.
+  await wachtTotHoofdstukGelezenIs(page, 'primitieve')
 
+  await page.locator('input[name="email"]').fill(TESTLEERLING.email)
   await page.locator('input[name="password"]').fill(TESTLEERLING.wachtwoord)
   await page.getByRole('button', { name: 'Inloggen' }).click()
 
