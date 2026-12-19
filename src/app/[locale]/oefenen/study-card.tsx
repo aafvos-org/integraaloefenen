@@ -16,6 +16,7 @@ import {
 import { Button, ErrorBanner } from '@/components/ui'
 import { DeelKnop } from '@/components/deel-knop'
 import { magEersteGoedeTipTonen, onthoudEersteGoedeTipGetoond } from '@/lib/deel-tip'
+import { magEersteMeesterTipTonen, onthoudEersteMeesterTipGetoond } from '@/lib/meester-tip'
 import { submitStudyAnswerAction } from '@/lib/practice/chapter-actions'
 import { toLatexPreview } from '@/lib/practice/input'
 import { antwoordPrefix, opdrachtSleutel } from '@/lib/practice/opdracht'
@@ -76,6 +77,7 @@ export function StudyCard({
   const [lastAttempt, setLastAttempt] = useState<string | null>(null)
   const [revealed, setRevealed] = useState(false)
   const [toonDeelTip, setToonDeelTip] = useState(false)
+  const [toonMeesterTip, setToonMeesterTip] = useState(false)
   const { invoerRef: inputRef, voegIn } = useAntwoordInvoer(answer, setAnswer)
   const feedbackRef = useRef<HTMLDivElement | null>(null)
   const shownAtRef = useRef(0)
@@ -142,6 +144,13 @@ export function StudyCard({
         if (magEersteGoedeTipTonen()) {
           onthoudEersteGoedeTipGetoond()
           setToonDeelTip(true)
+        }
+        // Los van de tip hierboven: het eerste onderwerp dat ooit meester
+        // wordt op dit apparaat, niet elk goed antwoord binnen een reeds
+        // meester onderwerp (de vlag voorkomt dat toch).
+        if (result.mastered && magEersteMeesterTipTonen()) {
+          onthoudEersteMeesterTipGetoond()
+          setToonMeesterTip(true)
         }
         return
       }
@@ -343,6 +352,24 @@ export function StudyCard({
                 type="button"
                 onClick={() => setToonDeelTip(false)}
                 aria-label={t('deelTipSluiten')}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent/70 hover:bg-white hover:text-accent"
+              >
+                <span aria-hidden>×</span>
+              </button>
+            </div>
+          )}
+          {toonMeesterTip && (
+            <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-accent/20 bg-white/70 p-3">
+              <div>
+                <p className="text-sm font-medium text-accent">{t('meesterTipTitel')}</p>
+                <div className="mt-2">
+                  <DeelKnop dataMeet="eerste-meester-deel-klas" />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setToonMeesterTip(false)}
+                aria-label={t('meesterTipSluiten')}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent/70 hover:bg-white hover:text-accent"
               >
                 <span aria-hidden>×</span>
