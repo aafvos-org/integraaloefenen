@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { DeelKnop } from '@/components/deel-knop'
@@ -14,6 +14,7 @@ import { bronUitTabblad, padNaarAanmelden } from '@/lib/bron'
 import { googleLoginAan } from '@/lib/google-login'
 import { toLatexPreview } from '@/lib/practice/input'
 import { antwoordPrefix, opdrachtSleutel } from '@/lib/practice/opdracht'
+import { onthoudProbeerHoofdstuk } from '@/lib/practice/proberen-hoofdstuk'
 
 import { nakijkProefopgave } from './actions'
 
@@ -45,6 +46,12 @@ export function ProberenClient({
   const [bewaarBalkWeg, setBewaarBalkWeg] = useState(false)
   const { invoerRef: invoer, voegIn } = useAntwoordInvoer(antwoord, setAntwoord)
   const terugkoppeling = useRef<HTMLDivElement | null>(null)
+
+  // Onthoud dit hoofdstuk in het tabblad (INT-1036): wie hierna registreert
+  // en inlogt, komt zo terug in dit hoofdstuk in plaats van op /dashboard.
+  useEffect(() => {
+    onthoudProbeerHoofdstuk(hoofdstuk)
+  }, [hoofdstuk])
 
   const som = sommen[index]
   const laatste = index >= sommen.length - 1

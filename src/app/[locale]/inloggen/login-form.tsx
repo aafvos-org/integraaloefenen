@@ -1,9 +1,10 @@
 'use client'
 
-import { useActionState, useEffect, useState, useTransition } from 'react'
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { ErrorBanner, SubmitButton } from '@/components/ui'
+import { probeerHoofdstukUitTabblad, wisProbeerHoofdstuk } from '@/lib/practice/proberen-hoofdstuk'
 import { loginAction, resendConfirmationAction, type LoginState } from './actions'
 import type { ResendUitkomst } from './resend'
 
@@ -24,6 +25,28 @@ export function LoginForm() {
   const [resendPending, startResend] = useTransition()
   const [resend, setResend] = useState<ResendUitkomst | null>(null)
   const [wacht, setWacht] = useState(0)
+  // Hoofdstuk dat het tabblad onthield via /proberen/<hoofdstuk> (INT-1036).
+  // Op de server is die er niet, na het laden wel — zelfde patroon als
+  // bronUitTabblad. We wissen de opslag pas bij het versturen: zo telt dit
+  // alleen mee voor de eerstvolgende keer inloggen, en gaat het daarna (of in
+  // een nieuwe tab) weer gewoon naar /dashboard.
+  //
+  // We lézen de opslag hier maar één keer echt (en onthouden de uitkomst in
+  // een ref): zonder dat zou een mislukte eerste inlogpoging (bijv. verkeerd
+  // wachtwoord) het verborgen veld al leegmaken vóór de tweede poging in
+  // hetzelfde tabblad — het versturen wist de opslag immers meteen, en de
+  // her-render met de foutmelding las daarna niets meer.
+  const probeerHoofdstukRef = useRef<string | null>(null)
+  const probeerHoofdstuk = useSyncExternalStore(
+    () => () => {},
+    () => {
+      if (probeerHoofdstukRef.current === null) {
+        probeerHoofdstukRef.current = probeerHoofdstukUitTabblad() ?? ''
+      }
+      return probeerHoofdstukRef.current
+    },
+    () => '',
+  )
 
   // Aftellen zolang de knop uit staat, zodat de leerling ziet hoe lang het
   // nog duurt in plaats van tegen een dode knop aan te kijken.
@@ -43,7 +66,8 @@ export function LoginForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onSubmit={wisProbeerHoofdstuk} className="space-y-4">
+      <input type="hidden" name="hoofdstuk" value={probeerHoofdstuk} />
       <Field label={t('emailLabel')} name="email" type="email" autoComplete="email" required />
       <PasswordField
         label={t('passwordLabel')}

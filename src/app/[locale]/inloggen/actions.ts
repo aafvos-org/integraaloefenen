@@ -6,6 +6,7 @@ import { after } from 'next/server'
 import { getLocale } from 'next-intl/server'
 
 import { stuurWelkomstmail } from '@/lib/email/welkom'
+import { bestemmingNaInloggen } from '@/lib/practice/proberen-hoofdstuk'
 import { authFoutmelding, herkenAuthFout } from '@/lib/supabase/auth-fouten'
 import { zetGekozenBron } from '@/lib/supabase/bron'
 import { zetGekozenGebruikersnaam } from '@/lib/supabase/gebruikersnaam'
@@ -63,7 +64,12 @@ export async function loginAction(
 
   const locale = await getLocale()
   revalidatePath('/', 'layout')
-  redirect(`/${locale}/dashboard`)
+  // Onthouden hoofdstuk van /proberen/<hoofdstuk> (INT-1036): wie daar net
+  // zonder account oefende en nu voor het eerst inlogt, gaat naar dat
+  // hoofdstuk in plaats van de lege /dashboard. Zonder onthouden hoofdstuk
+  // (de normale situatie) verandert er niets.
+  const hoofdstukVeld = formData.get('hoofdstuk')
+  redirect(bestemmingNaInloggen(locale, hoofdstukVeld))
 }
 
 /**
