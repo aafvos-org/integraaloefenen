@@ -69,7 +69,12 @@ test('de hoofdstukknop op telefoon blijft bereikbaar na scrollen en wisselt van 
   const hoofdstukKnop = page.getByRole('button', { name: 'K.3 – Cyclometrische functies' })
   await expect(hoofdstukKnop).toBeInViewport()
 
-  await page.mouse.wheel(0, 700)
+  // window.scrollTo in plaats van een nagebootste muiswielbeweging: op de
+  // CI-runner vertaalt page.mouse.wheel() op een mobiele (touch-emulatie)
+  // viewport niet altijd betrouwbaar naar een echte scroll (INT-1060). Deze
+  // test gaat over het resultaat (blijft de knop bereikbaar), niet over hoe
+  // de leerling scrolt, dus een directe scroll test hetzelfde gedrag.
+  await page.evaluate(() => window.scrollTo(0, 700))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
   await expect(hoofdstukKnop).toBeInViewport()
 
@@ -93,7 +98,20 @@ test('scrollpositie op een hoofdstukpagina blijft bewaard na terugknop @telefoon
 
   await page.goto('/nl/theorie/k3')
 
-  await page.mouse.wheel(0, 700)
+  // Wacht op de echte inhoud (niet theorie/loading.tsx, de PageSpinner):
+  // zonder deze wacht scrollt een test soms tegen een nog korte spinner aan
+  // (document korter dan 700px) en blijft window.scrollY op 0 staan, ook na
+  // een latere scrollpoging — de eendmalige scroll hieronder loopt dan de
+  // race met het inladen van de pagina mis (INT-1060).
+  await expect(page.getByRole('heading', { name: /cyclometrische functies/i })).toBeVisible()
+
+  // window.scrollTo in plaats van een nagebootste muiswielbeweging: op de
+  // CI-runner vertaalt page.mouse.wheel() op een mobiele (touch-emulatie)
+  // viewport niet altijd betrouwbaar naar een echte scroll (INT-1060). Deze
+  // test gaat over het bewaren van de scrollpositie, niet over hoe de
+  // leerling scrolt, dus een directe scroll triggert hetzelfde
+  // scroll-event en dezelfde opslag.
+  await page.evaluate(() => window.scrollTo(0, 700))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
   // De scrollpositie wordt gedebouncet opgeslagen (150ms); wacht dat af voor
   // we wegnavigeren.
