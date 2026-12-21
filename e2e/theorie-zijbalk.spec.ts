@@ -98,6 +98,13 @@ test('scrollpositie op een hoofdstukpagina blijft bewaard na terugknop @telefoon
 
   await page.goto('/nl/theorie/k3')
 
+  // Wacht op de echte inhoud (niet theorie/loading.tsx, de PageSpinner):
+  // zonder deze wacht scrollt een test soms tegen een nog korte spinner aan
+  // (document korter dan 700px) en blijft window.scrollY op 0 staan, ook na
+  // een latere scrollpoging — de eendmalige scroll hieronder loopt dan de
+  // race met het inladen van de pagina mis (INT-1060).
+  await expect(page.getByRole('heading', { name: /cyclometrische functies/i })).toBeVisible()
+
   // window.scrollTo in plaats van een nagebootste muiswielbeweging: op de
   // CI-runner vertaalt page.mouse.wheel() op een mobiele (touch-emulatie)
   // viewport niet altijd betrouwbaar naar een echte scroll (INT-1060). Deze
