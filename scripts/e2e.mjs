@@ -53,8 +53,10 @@ if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
 
 // De testpostbus (Mailpit) van diezelfde lokale Supabase. Daar levert de site
 // zijn eigen mail af zolang MAIL_MODE=postbus aan staat, en daar haalt
-// e2e/postbus.ts hem weer op.
-const postbus = supabase.INBUCKET_URL ?? 'http://127.0.0.1:54324'
+// e2e/postbus.ts hem weer op. Nieuwere Supabase-CLI's geven deze waarde als
+// MAILPIT_URL, oudere als INBUCKET_URL.
+const postbus =
+  supabase.MAILPIT_URL ?? supabase.INBUCKET_URL ?? 'http://127.0.0.1:54324'
 
 const env = {
   ...process.env,
