@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { leermiddel, overPaginaGegevens, startpaginaGegevens } from './gestructureerde-gegevens'
+import {
+  leermiddel,
+  overPaginaGegevens,
+  startpaginaGegevens,
+  uitlegVideosGegevens,
+} from './gestructureerde-gegevens'
 
 describe('gestructureerde gegevens', () => {
   it('zet op de startpagina de site, de organisatie en de vragen', () => {
@@ -67,5 +72,57 @@ describe('gestructureerde gegevens', () => {
     expect(data.url).toContain('/nl/theorie/k3')
     expect(data.description).toBe('Korte uitleg over primitiveren.')
     expect(data.inLanguage).toBe('nl')
+  })
+
+  it('zet op /uitleg-videos elke video als VideoObject in een ItemList', () => {
+    const data = JSON.parse(
+      JSON.stringify(
+        uitlegVideosGegevens([
+          {
+            title: 'K.1A — Primitiveren met de kettingregel',
+            description: 'Uitleg over substitutie.',
+            duration: '6:56',
+            youtubeId: 'VC22q6hNci0',
+          },
+          {
+            title: 'Short: de primitieve van ln(x) is niet 1/x',
+            description: 'Een veelgemaakte verwisseling.',
+            duration: '0:30',
+            youtubeId: 'gnw1Ipv9baQ',
+          },
+        ]),
+      ),
+    ) as {
+      '@type': string
+      itemListElement: Array<{
+        '@type': string
+        position: number
+        item: {
+          '@type': string
+          name: string
+          description: string
+          thumbnailUrl: string
+          contentUrl: string
+          embedUrl: string
+          duration: string
+        }
+      }>
+    }
+
+    expect(data['@type']).toBe('ItemList')
+    expect(data.itemListElement).toHaveLength(2)
+
+    const eerste = data.itemListElement[0]
+    expect(eerste.position).toBe(1)
+    expect(eerste.item['@type']).toBe('VideoObject')
+    expect(eerste.item.name).toBe('K.1A — Primitiveren met de kettingregel')
+    expect(eerste.item.thumbnailUrl).toBe('https://i.ytimg.com/vi/VC22q6hNci0/hqdefault.jpg')
+    expect(eerste.item.contentUrl).toBe('https://www.youtube.com/watch?v=VC22q6hNci0')
+    expect(eerste.item.embedUrl).toBe('https://www.youtube.com/embed/VC22q6hNci0')
+    expect(eerste.item.duration).toBe('PT6M56S')
+
+    const tweede = data.itemListElement[1]
+    expect(tweede.position).toBe(2)
+    expect(tweede.item.duration).toBe('PT30S')
   })
 })
