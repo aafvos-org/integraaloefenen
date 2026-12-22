@@ -94,6 +94,44 @@ export function leermiddel({
 }
 
 /**
+ * Zet "6:56" of "1:02:03" om naar een ISO 8601-duur ("PT6M56S", "PT1H2M3S").
+ * `uploadDate` laten we weg: die datum houden we niet bij en hij is voor
+ * Google's validator aanbevolen, niet verplicht.
+ */
+function duurNaarISO8601(duration: string): string {
+  const delen = duration.split(':').map(Number)
+  const [uren, minuten, seconden] =
+    delen.length === 3 ? delen : [0, delen[0] ?? 0, delen[1] ?? 0]
+  return `PT${uren ? `${uren}H` : ''}${minuten ? `${minuten}M` : ''}${seconden || (!uren && !minuten) ? `${seconden}S` : ''}`
+}
+
+/**
+ * Kaart voor /uitleg-videos: elke video als `VideoObject` in een `ItemList`,
+ * zodat Google ze als video-rich-result kan tonen (INT-1066).
+ */
+export function uitlegVideosGegevens(
+  videos: { title: string; description: string; duration: string; youtubeId: string }[],
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: videos.map((video, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'VideoObject',
+        name: video.title,
+        description: video.description,
+        thumbnailUrl: `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`,
+        contentUrl: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+        embedUrl: `https://www.youtube.com/embed/${video.youtubeId}`,
+        duration: duurNaarISO8601(video.duration),
+      },
+    })),
+  }
+}
+
+/**
  * Kaart voor één antwoordpagina: de vraag met het antwoord (voor het
  * zoekresultaat) en de vier stappen (voor de uitwerking).
  */
